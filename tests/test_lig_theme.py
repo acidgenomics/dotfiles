@@ -69,8 +69,13 @@ def test_lig_template_selects_palette_and_falls_back(
         )
         return tomllib.loads(result.stdout)
 
-    assert render() == {"ui": {"theme": fallback}}
+    base = {
+        "ui": {"theme": fallback},
+        "behavior": {"show_on_empty_token": False},
+        "keys": {"history": ["alt-r"]},
+    }
+    assert render() == base
     (data / "dracula-pro").mkdir(parents=True)
-    assert render() == {"ui": {"theme": fallback}, "colors": {"bg": "#000000"}}
+    assert render() == {**base, "colors": {"bg": "#000000"}}
     palette.unlink()
-    assert render() == {"ui": {"theme": fallback}}
+    assert render() == base

@@ -43,6 +43,22 @@ Key environment variables that control template output:
 Apps that support runtime theme switching (tmux, neovim, dircolors) read
 `KOOPA_COLOR_MODE` directly at startup rather than relying on `chezmoi apply`.
 
+## Claude Code with Ollama
+
+The separate Ollama profile keeps the normal Claude settings, hooks and
+instructions, but uses manual permission mode and a local Qwen model. Existing
+allow and deny rules still apply. After installing `qwen3.5:9b`, create the
+32K-context model once:
+
+```sh
+ollama create qwen3.5:9b-claude-32k -f ~/.config/ollama/claude-qwen3.5.Modelfile
+claude-ollama
+```
+
+The larger context uses additional memory. Recreate the alias after updating the
+base model. The profile disables nonessential traffic and Claude.ai MCP
+connectors, but other configured tools or MCP servers can still use the network.
+
 ## Color themes
 
 These dotfiles use [Dracula Pro][] with automatic dark/light mode switching.

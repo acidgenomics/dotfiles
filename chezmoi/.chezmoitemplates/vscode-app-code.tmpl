@@ -12,6 +12,9 @@
     "editor.detectIndentation": false,
     "editor.tabSize": 2
   },
+  "[markdown]": {
+    "editor.inlineSuggest.enabled": false
+  },
   "[python]": {
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit",
@@ -27,6 +30,9 @@
     "editor.defaultFormatter": "Posit.air-vscode",
 {{- end }}
     "editor.formatOnSave": true
+  },
+  "[skill]": {
+    "editor.inlineSuggest.enabled": false
   },
   "[toml]": {
     "editor.formatOnSave": false,
@@ -64,6 +70,11 @@
   "claudeCode.initialPermissionMode": "plan",
   "claudeCode.lockEditorGroups": false,
   "claudeCode.preferredLocation": "panel",
+  "github.copilot.enable": {
+    "*": false,
+    "python": true
+  },
+  "github.copilot.nextEditSuggestions.enabled": false,
   "githubPullRequests.allowFetch": false,
   "githubPullRequests.defaultMergeMethod": "squash",
   "githubPullRequests.fileListLayout": "tree",

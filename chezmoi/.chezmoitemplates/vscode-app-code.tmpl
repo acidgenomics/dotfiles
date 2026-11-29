@@ -12,7 +12,11 @@
     "editor.detectIndentation": false,
     "editor.tabSize": 2
   },
+  "[markdown]": {
+    "editor.inlineSuggest.enabled": false
+  },
   "[python]": {
+    "editor.acceptSuggestionOnEnter": "off",
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit",
       "source.organizeImports.ruff": "explicit"
@@ -20,13 +24,24 @@
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
     "editor.formatOnType": false,
-    "editor.inlineSuggest.enabled": true
+    "editor.inlineSuggest.enabled": false,
+    "editor.parameterHints.enabled": false,
+    "editor.quickSuggestions": {
+      "comments": "off",
+      "other": "off",
+      "strings": "off"
+    },
+    "editor.suggestOnTriggerCharacters": false,
+    "editor.tabCompletion": "on"
   },
   "[r]": {
 {{- if lookPath "air" }}
     "editor.defaultFormatter": "Posit.air-vscode",
 {{- end }}
     "editor.formatOnSave": true
+  },
+  "[skill]": {
+    "editor.inlineSuggest.enabled": false
   },
   "[toml]": {
     "editor.formatOnSave": false,
@@ -38,6 +53,10 @@
   "air.executableStrategy": "path",
 {{- end }}
   "chat.agent.maxRequests": 200,
+  "chat.defaultConfiguration": {
+    "approvals": "allowAll",
+    "mode": "autopilot"
+  },
   "chat.editing.autoAcceptDelay": 10,
   "chat.editor.fontFamily": "'JetBrainsMonoNL NFM', 'JetBrains Mono', monospace",
   "chat.editor.fontSize": 16,
@@ -64,6 +83,11 @@
   "claudeCode.initialPermissionMode": "plan",
   "claudeCode.lockEditorGroups": false,
   "claudeCode.preferredLocation": "panel",
+  "github.copilot.enable": {
+    "*": false,
+    "python": true
+  },
+  "github.copilot.nextEditSuggestions.enabled": false,
   "githubPullRequests.allowFetch": false,
   "githubPullRequests.defaultMergeMethod": "squash",
   "githubPullRequests.fileListLayout": "tree",

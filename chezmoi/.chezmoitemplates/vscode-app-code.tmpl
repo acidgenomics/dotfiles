@@ -16,6 +16,7 @@
     "editor.inlineSuggest.enabled": false
   },
   "[python]": {
+    "editor.acceptSuggestionOnEnter": "off",
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit",
       "source.organizeImports.ruff": "explicit"
@@ -23,7 +24,15 @@
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
     "editor.formatOnType": false,
-    "editor.inlineSuggest.enabled": true
+    "editor.inlineSuggest.enabled": true,
+    "editor.parameterHints.enabled": false,
+    "editor.quickSuggestions": {
+      "comments": off,
+      "other": "off",
+      "strings": "off"
+    },
+    "editor.suggestOnTriggerCharacters": false,
+    "editor.tabCompletion": "on"
   },
   "[r]": {
 {{- if lookPath "air" }}

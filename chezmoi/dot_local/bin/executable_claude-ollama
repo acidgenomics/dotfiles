@@ -1,4 +1,0 @@
-#!/bin/sh
-
-exec claude --model qwen3.5:9b-claude-32k --permission-mode default \
-    --settings "${HOME}/.claude/settings-ollama.json" "$@"

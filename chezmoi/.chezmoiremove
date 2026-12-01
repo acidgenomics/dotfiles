@@ -44,6 +44,7 @@
 .claude/rules/theme-colors.md
 .claude/rules/thinking.md
 .claude/rules/workflow.md
+.claude/settings-ollama.json
 .claude/skills/acid-r-package
 .claude/skills/bioconda
 .claude/skills/claude-permissions
@@ -75,6 +76,7 @@
 .gitconfig-os
 .gitconfig-private
 .kshrc
+.local/bin/claude-ollama
 .mcfly
 .oh-my-zsh/
 .prettierrc

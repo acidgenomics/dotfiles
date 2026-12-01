@@ -45,19 +45,19 @@ Apps that support runtime theme switching (tmux, neovim, dircolors) read
 
 ## Claude Code with Ollama
 
-The separate Ollama profile keeps the normal Claude settings, hooks and
-instructions, but uses manual permission mode and a local Qwen model. Existing
-allow and deny rules still apply. After installing `qwen3.5:9b`, create the
-32K-context model once:
+The koopa Ollama command uses manual permission mode and a local Qwen model.
+It skips auto-discovered instructions, skills, plugins, hooks, and MCP servers;
+normal permission rules still apply. After installing `qwen3.5:9b`, create
+the 32K-context model once:
 
 ```sh
 ollama create qwen3.5:9b-claude-32k -f ~/.config/ollama/claude-qwen3.5.Modelfile
-claude-ollama
+koopa app claude ollama
 ```
 
 The larger context uses additional memory. Recreate the alias after updating the
 base model. The profile disables nonessential traffic and Claude.ai MCP
-connectors, but other configured tools or MCP servers can still use the network.
+connectors, but built-in tools can still use the network.
 
 ## Color themes
 

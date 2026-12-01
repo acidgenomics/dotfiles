@@ -1,7 +1,6 @@
 """Tests for the Claude Code settings template."""
 
 import json
-import os
 import subprocess
 from pathlib import Path
 
@@ -57,33 +56,3 @@ def test_api_key_helper(
     else:
         assert "apiKeyHelper" not in settings
     assert "test-key" not in result.stdout
-
-
-def test_ollama_launcher_passes_arguments(tmp_path: Path) -> None:
-    """Keep local settings and manual permissions when forwarding arguments."""
-    claude = tmp_path / "claude"
-    claude.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n', encoding="utf-8")
-    claude.chmod(0o755)
-    home = tmp_path / "home with spaces"
-    result = subprocess.run(
-        [
-            "/bin/sh",
-            str(_CHEZMOI / "dot_local" / "bin" / "executable_claude-ollama"),
-            "-p",
-            "hello world",
-        ],
-        capture_output=True,
-        check=True,
-        env={**os.environ, "HOME": str(home), "PATH": str(tmp_path)},
-        text=True,
-    )
-    assert result.stdout.splitlines() == [
-        "--model",
-        "qwen3.5:9b-claude-32k",
-        "--permission-mode",
-        "default",
-        "--settings",
-        str(home / ".claude" / "settings-ollama.json"),
-        "-p",
-        "hello world",
-    ]

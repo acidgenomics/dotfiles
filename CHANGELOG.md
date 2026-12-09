@@ -8,9 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
-- Migrated bat, delta, kitty, and bottom from static dark/light variant files
-  to chezmoi templates; symlink-based color switching is fully removed
-- Kitty uses Atom One Light as the light fallback theme
+- Resolve template executables from stable koopa, Homebrew, user-local, and
+  system paths.
+- Rename git include files: `config-private`, `config-personal`, and
+  `config-work` become `config-identity-default`, `-personal`, and `-work`
+  (the installer renames existing files); `config-corp` is replaced by
+  `config-identity-work-remotes` and `config-koopa-repo-boundary`.
+- Generated Dracula Pro git colors move to `~/.config/git/themes/`.
+- Migrated bat, delta, kitty, and bottom from static dark/light variant files.
+  to chezmoi templates; symlink-based color switching is fully removed.
+- Kitty uses Atom One Light as the light fallback theme.
 
 ## 2025-05
 

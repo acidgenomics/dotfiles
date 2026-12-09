@@ -1,0 +1,25 @@
+{{- /*
+Resolve executables from stable, global install directories instead of the
+caller's PATH, which may contain a project-local direnv environment.
+
+Use from a template with:
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim splitList "\n" -}}
+then call findExecutable with $koopaPath. Never use lookPath here.
+
+Order: koopa, Homebrew, ~/.local/bin, then system directories.
+/* -}}
+{{- $dataHome := env "XDG_DATA_HOME" | default (joinPath .chezmoi.homeDir ".local/share") -}}
+{{- $koopaPrefix := env "KOOPA_PREFIX" | default (joinPath $dataHome "koopa") -}}
+{{- $dirs := list (joinPath $koopaPrefix "bin") -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   if eq .chezmoi.arch "arm64" --}
+{{-     $dirs = append $dirs "/opt/homebrew/bin" -}}
+{{-   else -}}
+{{-     $dirs = append $dirs "/usr/local/bin" -}}
+{{-   end -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   $dirs = append $dirs "/home/linuxbrew/.linuxbrew/bin" -}}
+{{- end -}}
+{{- $dirs = append $dirs (joinPath .chezmoi.homeDir ".local/bin") -}}
+{{- $dirs = concat $dirs (list "/usr/local/bin" "/usr/bin" "/bin" "/usr/sbin" "/sbin") -}}
+{{- $dirs | join "\n" -}}

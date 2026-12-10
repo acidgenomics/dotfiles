@@ -3,8 +3,8 @@
 ## User-specific credentials
 
 Do not store sensitive information, such as the Git user credentials ("email",
-"name", "signingkey"), in the main `~/.config/git/config`. file. Put them in
-the identity filesin `~/.config/git/` instead. These are included at the
+"name", "signingkey"), in the main `~/.config/git/config` file. Put them in
+the identity files in `~/.config/git/` instead. These are included at the
 bottom of our configuration, and git skips any that do not exist:
 
 | File | Loaded |
@@ -14,7 +14,7 @@ bottom of our configuration, and git skips any that do not exist:
 | `config-identity-work` | Repositories under `~/git/work/` |
 
 A directory-scoped identity overrides the default. With no identity
-configured, `user.useConfigOnly` makes git resuse to commit rather than guess.
+configured, `user.useConfigOnly` makes git refuse to commit rather than guess.
 
 Two more optional files come from the private work dotfiles:
 `config-identity-work-remotes` applies the work identity by remote URL, and

@@ -199,15 +199,11 @@
     path = ~/.config/delta/theme.gitconfig
     path = ~/.config/git/alias
     path = ~/.config/git/config-identity-default
-    path = ~/.config/git/config-work-remotes
+    path = ~/.config/git/config-identity-work-remotes
     path = ~/.config/git/config-koopa-repo-boundary
 
 # Directory-scoped identities override config-identity-default. With no
 # identity configured, useConfigOnly makes git refuse to commit.
-[includeIf "hasconfig:remote.*.url:ssh://git-personal:*/**"]
-    path = ~/.config/git/config-personal
-[includeIf "hasconfig:remote.*.url:ssh://git-work:*/**"]
-    path = ~/.config/git/config-work
 [includeIf "gitdir:~/git/personal/"]
     path = ~/.config/git/config-identity-personal
 [includeIf "gitdir:~/git/work/"]

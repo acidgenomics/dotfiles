@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- /*
   Code's own settings.json body (deltas plus shared partials). Called by
   dot_config/Code/User/settings.json.tmpl through
@@ -35,7 +36,7 @@
     "editor.tabCompletion": "on"
   },
   "[r]": {
-{{- if lookPath "air" }}
+{{- if findExecutable "air" $koopaPath }}
     "editor.defaultFormatter": "Posit.air-vscode",
 {{- end }}
     "editor.formatOnSave": true
@@ -48,8 +49,8 @@
     "editor.tabSize": 2
   },
   "editor.inlineSuggest.enabled": true,
-{{- if lookPath "air" }}
-  "air.executablePath": "{{ lookPath "air" }}",
+{{- if findExecutable "air" $koopaPath }}
+  "air.executablePath": "{{ findExecutable "air" $koopaPath }}",
   "air.executableStrategy": "path",
 {{- end }}
   "chat.agent.maxRequests": 200,
@@ -102,8 +103,8 @@
     "--no-restore",
     "--quiet"
   ],
-{{- if lookPath "radian" }}
-  "r.consolePath": "{{ lookPath "radian" }}",
+{{- if findExecutable "radian" $koopaPath }}
+  "r.consolePath": "{{ findExecutable "radian" $koopaPath }}",
 {{- end }}
   "r.consoleSendDelay": 0,
 {{- if eq .chezmoi.os "darwin" }}

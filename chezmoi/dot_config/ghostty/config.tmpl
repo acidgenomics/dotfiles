@@ -1,6 +1,7 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 auto-update = off
-{{- if lookPath "bash" }}
-command = {{ lookPath "bash" }} -il
+{{- if findExecutable "bash" $koopaPath }}
+command = {{ findExecutable "bash" $koopaPath }} -il
 {{- end }}
 confirm-close-surface = false
 cursor-style-blink = false

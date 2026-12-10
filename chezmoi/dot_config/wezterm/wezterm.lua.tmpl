@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 -- WezTerm configuration
 --
 -- @note Updated 2025-04-21.
@@ -34,8 +35,8 @@ function get_appearance()
   return "Dark"
 end
 
-{{- if lookPath "bash" }}
-config.default_prog = { "{{ lookPath "bash" }}", "-il" }
+{{- if findExecutable "bash" $koopaPath }}
+config.default_prog = { "{{ findExecutable "bash" $koopaPath }}", "-il" }
 {{- end }}
 config.font = wezterm.font "JetBrainsMonoNL NFM"
 config.font_size = 16

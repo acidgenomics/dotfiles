@@ -4,7 +4,7 @@ caller's PATH, which may contain a project-local direnv environment.
 
 Use from a template with:
 {{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
-then call findExecutable with $koopaPath. Never use lookPath here.
+then call findExecutable with $koopaPath. Avoid PATH-dependent lookups here.
 
 Order: koopa, Homebrew, ~/.local/bin, then system directories.
 */ -}}

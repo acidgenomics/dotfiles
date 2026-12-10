@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- /*
   Cursor's own settings.json body (deltas plus shared partials). Called by
   dot_config/Cursor/User/settings.json.tmpl through
@@ -23,7 +24,7 @@
     "editor.inlineSuggest.enabled": true
   },
   "[r]": {
-{{- if lookPath "air" }}
+{{- if findExecutable "air" $koopaPath }}
     "editor.defaultFormatter": "Posit.air-vscode",
 {{- end }}
     "editor.formatOnSave": true
@@ -33,8 +34,8 @@
     "editor.tabSize": 2
   },
   "editor.inlineSuggest.enabled": false,
-{{- if lookPath "air" }}
-  "air.executablePath": "{{ lookPath "air" }}",
+{{- if findExecutable "air" $koopaPath }}
+  "air.executablePath": "{{ findExecutable "air" $koopaPath }}",
   "air.executableStrategy": "path",
 {{- end }}
 {{ includeTemplate "dracula-pro-theme.tmpl" (list (joinPath .chezmoi.homeDir ".cursor" "extensions" "dracula-theme-pro.theme-dracula-pro-*")) | trimAll "\n" }}

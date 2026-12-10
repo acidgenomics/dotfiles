@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- /*
   Positron's own settings.json body (deltas plus shared partials). Positron
   is structured differently from Code/Antigravity/Cursor by design and does
@@ -23,7 +24,7 @@
     "editor.formatOnType": false
   },
   "[r]": {
-{{- if lookPath "air" }}
+{{- if findExecutable "air" $koopaPath }}
     "editor.defaultFormatter": "Posit.air-vscode",
 {{- end }}
     "editor.formatOnSave": true
@@ -41,17 +42,17 @@
   "files.associations": {
     "renv.lock": "json"
   },
-{{- if lookPath "git" }}
-  "git.path": "{{ lookPath "git" }}",
+{{- if findExecutable "git" $koopaPath }}
+  "git.path": "{{ findExecutable "git" $koopaPath }}",
 {{- end }}
-{{- if lookPath "conda" }}
-  "python.condaPath": "{{ lookPath "conda" }}",
+{{- if findExecutable "conda" $koopaPath }}
+  "python.condaPath": "{{ findExecutable "conda" $koopaPath }}",
 {{- end }}
 {{- if stat (joinPath .chezmoi.homeDir ".venv" "bin" "python3") }}
   "python.defaultInterpreterPath": "{{ .chezmoi.homeDir }}/.venv/bin/python3",
 {{- end }}
-{{- if lookPath "quarto" }}
-  "quarto.path": "{{ lookPath "quarto" }}",
+{{- if findExecutable "quarto" $koopaPath }}
+  "quarto.path": "{{ findExecutable "quarto" $koopaPath }}",
 {{- end }}
   "workbench.editor.empty.hint": "hidden",
   "workbench.keybindings.rstudioKeybindings": true,

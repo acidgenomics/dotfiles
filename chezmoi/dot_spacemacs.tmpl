@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- $dpv := env "KOOPA_DRACULA_PRO_VARIANT" -}}
 {{- $dpvNorm := $dpv -}}
 {{- if or (not $dpv) (eq $dpv "pro") -}}{{- $dpvNorm = "pro" -}}{{- end -}}
@@ -117,8 +118,8 @@ This function should only modify configuration layer settings."
           ess-r-backend 'ess
           ess-roxy-str "#'"
           ess-use-flymake t
-{{- if findExecutable "R" (list "/usr/local/bin" "/usr/bin" "/bin") }}
-          inferior-R-program-name "{{ findExecutable "R" (list "/usr/local/bin" "/usr/bin" "/bin") }}"
+{{- if findExecutable "R" $koopaPath }}
+          inferior-R-program-name "{{ findExecutable "R" $koopaPath }}"
 {{- end }}
           inferior-R-args "--no-restore --no-save")
      evil-commentary
@@ -141,8 +142,8 @@ This function should only modify configuration layer settings."
             ;; > shell-default-height 30
             shell-default-position 'right
             shell-default-shell 'ansi-term
-{{- if lookPath "bash" }}
-            shell-default-term-shell "{{ lookPath "bash" }}"
+{{- if findExecutable "bash" $koopaPath }}
+            shell-default-term-shell "{{ findExecutable "bash" $koopaPath }}"
 {{- end }}
             shell-default-width 80)
      syntax-checking

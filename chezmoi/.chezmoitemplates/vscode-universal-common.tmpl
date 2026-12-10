@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- /*
   Settings verified byte-identical across all four VS Code-family apps
   (Code, Antigravity, Cursor, Positron). Call with `. ` (the root context) —
@@ -45,7 +46,7 @@
       ],
       "icon": "terminal-bash",
       "overrideName": true,
-      "path": "{{ lookPath "bash" }}"
+      "path": "{{ findExecutable "bash" $koopaPath }}"
     },
     "zsh": {
       "args": [

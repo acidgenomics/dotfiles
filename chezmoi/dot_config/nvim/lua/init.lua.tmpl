@@ -1,5 +1,6 @@
-{{- if lookPath "bash" }}
-vim.opt.shell = '{{ lookPath "bash" }}'
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
+{{- if findExecutable "bash" $koopaPath }}
+vim.opt.shell = '{{ findExecutable "bash" $koopaPath }}'
 {{- end }}
 
 -- Options and mappings (leader keys must be set before lazy.nvim loads
@@ -41,15 +42,15 @@ vim.api.nvim_create_autocmd('User', {
 })
 
 -- LSP (Neovim 0.11+ native API)
-{{- if lookPath "bash-language-server" }}
+{{- if findExecutable "bash-language-server" $koopaPath }}
 vim.lsp.enable('bashls')
 {{- end }}
-{{- if lookPath "ruff" }}
+{{- if findExecutable "ruff" $koopaPath }}
 vim.lsp.enable('ruff')
 {{- end }}
-{{- if lookPath "air" }}
+{{- if findExecutable "air" $koopaPath }}
 vim.lsp.enable('air')
 {{- end }}
-{{- if lookPath "rust-analyzer" }}
+{{- if findExecutable "rust-analyzer" $koopaPath }}
 vim.lsp.enable('rust_analyzer')
 {{- end }}

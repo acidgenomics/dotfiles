@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": "~/.local/share/koopa/plugins",
+      "include_only": [
+        "koopa"
+      ]
+    }
+  ]
+}

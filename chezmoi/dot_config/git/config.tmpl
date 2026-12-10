@@ -18,11 +18,11 @@
 [color "status"]
     untracked = yellow
 {{- $dpProInstalled := stat (joinPath (env "XDG_DATA_HOME" | default (joinPath .chezmoi.homeDir ".local/share")) "dracula-pro") -}}
-{{- $gitColorblindColors := joinPath .chezmoi.homeDir ".config" "git" "dracula-pro-colorblind.gitconfig" -}}
-{{- $gitAlucardColorblindColors := joinPath .chezmoi.homeDir ".config" "git" "dracula-pro-alucard-colorblind.gitconfig" -}}
+{{- $gitThemeDark := joinPath .chezmoi.homeDir ".config" "git" "themes" "dracula-pro.gitconfig" -}}
+{{- $gitThemeLight := joinPath .chezmoi.homeDir ".config" "git" "themes" "dracula-pro-alucard.gitconfig" -}}
 {{ if eq (env "KOOPA_COLOR_MODE") "dark" -}}
-{{-   if and $dpProInstalled (stat $gitColorblindColors) }}
-{{      include $gitColorblindColors | trimAll "\n" -}}
+{{-   if and $dpProInstalled (stat $gitThemeDark) }}
+{{      include $gitThemeDark | trimAll "\n" -}}
 {{-   else }}
 [color "branch"]
     remote = yellow
@@ -35,8 +35,8 @@
     changed = yellow
 {{-   end -}}
 {{- else -}}
-{{-   if and $dpProInstalled (stat $gitAlucardColorblindColors) }}
-{{      include $gitAlucardColorblindColors | trimAll "\n" -}}
+{{-   if and $dpProInstalled (stat $gitThemeLight) }}
+{{      include $gitThemeLight | trimAll "\n" -}}
 {{-   else }}
 [color "branch"]
     remote = yellow
@@ -198,19 +198,17 @@
 [include]
     path = ~/.config/delta/theme.gitconfig
     path = ~/.config/git/alias
-    path = ~/.config/git/config-personal
-    path = ~/.config/git/config-private
-    path = ~/.config/git/config-corp
+    path = ~/.config/git/config-identity-default
+    path = ~/.config/git/config-work-remotes
+    path = ~/.config/git/config-koopa-repo-boundary
 
+# Directory-scoped identities override config-identity-default. With no
+# identity configured, useConfigOnly makes git refuse to commit.
 [includeIf "hasconfig:remote.*.url:ssh://git-personal:*/**"]
     path = ~/.config/git/config-personal
 [includeIf "hasconfig:remote.*.url:ssh://git-work:*/**"]
     path = ~/.config/git/config-work
 [includeIf "gitdir:~/git/personal/"]
-    path = ~/.config/git/config-personal
+    path = ~/.config/git/config-identity-personal
 [includeIf "gitdir:~/git/work/"]
-    path = ~/.config/git/config-work
-[includeIf "gitdir:~/personal/"]
-    path = ~/.config/git/config-personal
-[includeIf "gitdir:~/work/"]
-    path = ~/.config/git/config-work
+    path = ~/.config/git/config-identity-work

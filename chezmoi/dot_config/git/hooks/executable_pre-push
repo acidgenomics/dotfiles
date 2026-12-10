@@ -5,7 +5,8 @@
 # 1. Corporate-identity check: refuse to push commits authored/committed
 #    with a corporate identity to a remote not in the corporate allowlist.
 #    No-op unless koopa.corp* config keys are set (set only by the private
-#    config-corp file) -- on a non-corp machine this step is skipped.
+#    config-koopa-repo-boundary file) -- on a non-corp machine this step is
+#    skipped.
 # 2. Delegation: after the identity check passes, run the pushed repo's own
 #    tracked .githooks/pre-push, if it has one. A global core.hooksPath
 #    otherwise makes a repo-local pre-push hook permanently inert -- git

@@ -118,8 +118,8 @@ This function should only modify configuration layer settings."
           ess-r-backend 'ess
           ess-roxy-str "#'"
           ess-use-flymake t
-{{- if findExecutable "R" $koopaPath }}
-          inferior-R-program-name "{{ findExecutable "R" $koopaPath }}"
+{{- if findExecutable "R" (list "/usr/local/bin" "/usr/bin" "/bin") }}
+          inferior-R-program-name "{{ findExecutable "R" (list "/usr/local/bin" "/usr/bin" "/bin") }}"
 {{- end }}
           inferior-R-args "--no-restore --no-save")
      evil-commentary

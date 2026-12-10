@@ -14,7 +14,7 @@ def test_migrate_git_config_names(tmp_path: Path) -> None:
     (git_dir / "config-personal").write_text("personal\n")
     (git_dir / "config-work").write_text("legacy work\n")
     (git_dir / "config-identity-work").write_text("current work\n")
-    (git_dir / "dracula-pro0-colorblind.gitconfig").write_text("[color]\n")
+    (git_dir / "dracula-pro-colorblind.gitconfig").write_text("[color]\n")
     _INSTALL["_migrate_git_config_names"](str(tmp_path))
     assert (git_dir / "config-identity-personal").read_text() == "personal\n"
     assert not (git_dir / "config-personal").exists()

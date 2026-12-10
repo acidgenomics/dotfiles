@@ -20,7 +20,7 @@ def _write_executable(path: Path) -> None:
 
 def test_templates_do_not_use_lookpath() -> None:
     """Templates must not resolve tools from the caller's PATH."""
-    pattern = re.compile(r'\lookPath\s+"')
+    pattern = re.compile(r'\blookPath\s+"')
     offenders = [
         str(path.relative_to(_CHEZMOI))
         for path in _CHEZMOI.rglob("*.tmpl")

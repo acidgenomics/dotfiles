@@ -1,6 +1,7 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 auto-update = off
-{{- if lookPath "bash" }}
-command = {{ lookPath "bash" }} -il
+{{- if findExecutable "bash" $koopaPath }}
+command = {{ findExecutable "bash" $koopaPath }} -il
 {{- end }}
 confirm-close-surface = false
 cursor-style-blink = false
@@ -22,7 +23,7 @@ link-url = false
 */ -}}
 {{- $macosMajor := 0 -}}
 {{- if eq .chezmoi.os "darwin" -}}
-{{-   $macosMajor = atoi (splitList "." (output "sw_vers" "-productVersion" | trim) | first) -}}
+{{-   $macosMajor = atoi (splitList "." (output "/usr/bin/sw_vers" "-productVersion" | trim) | first) -}}
 {{- end -}}
 {{- if ge $macosMajor 27 }}
 macos-titlebar-style = transparent

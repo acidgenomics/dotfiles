@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- /*
   Settings verified byte-identical across Code, Antigravity, and Cursor
   (the three VS Code forks that share this settings shape). Positron is
@@ -64,9 +65,9 @@
   "gitlens.statusBar.pullRequests.enabled": false,
   "gitlens.telemetry.enabled": false,
   "gitlens.virtualRepositories.enabled": false,
-{{- if lookPath "hadolint" }}
+{{- if findExecutable "hadolint" $koopaPath }}
   "hadolint.cliOptions": [],
-  "hadolint.hadolintPath": "{{ lookPath "hadolint" }}",
+  "hadolint.hadolintPath": "{{ findExecutable "hadolint" $koopaPath }}",
 {{- end }}
   "html.format.wrapLineLength": 0,
   "http.systemCertificatesNode": true,
@@ -81,8 +82,8 @@
     "{{ env "KOOPA_PREFIX" }}/opt/jupyterlab/libexec/share/jupyter/kernels/python3/kernel.json"
 {{- end }}
   ],
-{{- if lookPath "marimo" }}
-  "marimo.lsp.path": "{{ lookPath "marimo" }}",
+{{- if findExecutable "marimo" $koopaPath }}
+  "marimo.lsp.path": "{{ findExecutable "marimo" $koopaPath }}",
 {{- end }}
   "markdownlint.run": "onSave",
   "notebook.codeActionsOnSave": {
@@ -104,8 +105,8 @@
   "python.analysis.autoImportCompletions": true,
   "python.analysis.diagnosticsSource": "Pylance",
   "python.analysis.typeCheckingMode": "strict",
-{{- if lookPath "conda" }}
-  "python.condaPath": "{{ lookPath "conda" }}",
+{{- if findExecutable "conda" $koopaPath }}
+  "python.condaPath": "{{ findExecutable "conda" $koopaPath }}",
 {{- end }}
   "python.interpreter.infoVisibility": "always",
   "python.terminal.activateEnvironment": false,
@@ -121,9 +122,9 @@
   "remote.SSH.useCurlAndWgetConfigurationFiles": true,
   "remote.autoForwardPortsSource": "hybrid",
   "remote.downloadExtensionsLocally": false,
-{{- if lookPath "ruff" }}
+{{- if findExecutable "ruff" $koopaPath }}
   "ruff.path": [
-    "{{ lookPath "ruff" }}"
+    "{{ findExecutable "ruff" $koopaPath }}"
   ],
 {{- end }}
   "security.workspace.trust.enabled": true,

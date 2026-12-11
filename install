@@ -38,6 +38,7 @@ _DRACULA_VARIANT_NAMES = {
     "alucard": "Dracula Pro Alucard",
 }
 
+
 def _dracula_pro_file_name(variant: str, ext: str) -> str:
     """Return a vendor bundle file name for a variant, in the 2.2.3+ layout.
 
@@ -93,11 +94,9 @@ def _vsix_extension_matches(vsix: str, installed_dir: str) -> bool:
     ``.vsixmanifest`` is not part of ``extension/``, so it is skipped too.
     """
     with zipfile.ZipFile(vsix) as zf:
-        names = [
-            n for n in zf.namelist() if n.startswith("extension/") and not n.endswith("/")
-        ]
+        names = [n for n in zf.namelist() if n.startswith("extension/") and not n.endswith("/")]
         for name in names:
-            rel = name[len("extension/"):]
+            rel = name[len("extension/") :]
             installed_path = os.path.join(installed_dir, rel)
             source_bytes = zf.read(name)
             if not os.path.isfile(installed_path):
@@ -132,7 +131,7 @@ def _install_vscode_extension(
     if os.path.isdir(ext_dir):
         for d in os.listdir(ext_dir):
             if d.startswith(prefix):
-                ver = d[len(prefix):]
+                ver = d[len(prefix) :]
                 try:
                     ver_tuple = tuple(int(x) for x in ver.split("."))
                 except ValueError:
@@ -166,18 +165,21 @@ def _install_vscode_extension(
                 try:
                     rm(stale)
                 except OSError as exc:
-                    print(
-                        f"Warning: could not remove stale extension "
-                        f"directory: {stale} ({exc})"
-                    )
+                    print(f"Warning: could not remove stale extension directory: {stale} ({exc})")
 
 
 def _positron_cli(home: str) -> str | None:
     """Return path to Positron CLI binary, or None if not installed."""
     candidates = [
         os.path.join(
-            home, "Applications", "Positron.app",
-            "Contents", "Resources", "app", "bin", "code",
+            home,
+            "Applications",
+            "Positron.app",
+            "Contents",
+            "Resources",
+            "app",
+            "bin",
+            "code",
         ),
         "/Applications/Positron.app/Contents/Resources/app/bin/code",
     ]
@@ -199,8 +201,14 @@ def _vscode_cli(home: str) -> str | None:
         return on_path
     candidates = [
         os.path.join(
-            home, "Applications", "Visual Studio Code.app",
-            "Contents", "Resources", "app", "bin", "code",
+            home,
+            "Applications",
+            "Visual Studio Code.app",
+            "Contents",
+            "Resources",
+            "app",
+            "bin",
+            "code",
         ),
         "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
     ]
@@ -229,7 +237,8 @@ def _jetbrains_plugin_metadata(zip_path: str) -> tuple[bytes, str, str | None]:
     """Read the vendor plugin JAR and its dark and optional light theme IDs."""
     with zipfile.ZipFile(zip_path) as bundle:
         jar_paths = [
-            name for name in bundle.namelist()
+            name
+            for name in bundle.namelist()
             if re.fullmatch(r"dracula-pro/lib/dracula-pro-[^/]+\.jar", name)
         ]
         if len(jar_paths) != 1:
@@ -237,10 +246,7 @@ def _jetbrains_plugin_metadata(zip_path: str) -> tuple[bytes, str, str | None]:
         jar_data = bundle.read(jar_paths[0])
     with zipfile.ZipFile(io.BytesIO(jar_data)) as jar:
         root = ElementTree.fromstring(jar.read("META-INF/plugin.xml"))
-        themes = {
-            entry.get("path"): entry.get("id")
-            for entry in root.iter("themeProvider")
-        }
+        themes = {entry.get("path"): entry.get("id") for entry in root.iter("themeProvider")}
     dark_id = themes.get("/themes/DraculaPro.theme.json")
     light_id = themes.get("/themes/DraculaProAlucard.theme.json")
     for theme_id in (dark_id, light_id):
@@ -257,15 +263,16 @@ def _install_jetbrains_plugin(zip_path: str, plugins_dir: str) -> bool:
     with zipfile.ZipFile(zip_path) as bundle:
         files = [entry for entry in bundle.infolist() if not entry.is_dir()]
         if not files or any(
-            not entry.filename.startswith("dracula-pro/")
-            or ".." in Path(entry.filename).parts
+            not entry.filename.startswith("dracula-pro/") or ".." in Path(entry.filename).parts
             for entry in files
         ):
             raise RuntimeError("Unexpected Dracula Pro JetBrains plugin archive layout.")
         expected = {entry.filename.removeprefix("dracula-pro/") for entry in files}
-        existing = {
-            str(path.relative_to(dest)) for path in dest.rglob("*") if path.is_file()
-        } if dest.is_dir() and not dest.is_symlink() else set()
+        existing = (
+            {str(path.relative_to(dest)) for path in dest.rglob("*") if path.is_file()}
+            if dest.is_dir() and not dest.is_symlink()
+            else set()
+        )
         if existing == expected and all(
             (dest / entry.filename.removeprefix("dracula-pro/")).read_bytes() == bundle.read(entry)
             for entry in files
@@ -295,9 +302,7 @@ def _generate_pycharm_alucard_theme(
     p = _parse_ghostty_palette(dp_dir, "alucard")
     if not p:
         return None
-    vsix_path = os.path.join(
-        xdg_config_home(), "koopa", "jetbrains-theme", "dracula-pro.zip"
-    )
+    vsix_path = os.path.join(xdg_config_home(), "koopa", "jetbrains-theme", "dracula-pro.zip")
     if not os.path.isfile(vsix_path):
         return None
     jar_data, _, _ = _jetbrains_plugin_metadata(vsix_path)
@@ -305,20 +310,20 @@ def _generate_pycharm_alucard_theme(
         dark_xml = jar.read("themes/DraculaPro.xml").decode()
 
     # Alucard palette
-    bg        = "#fafafa"
-    bg2       = "#EBEBEB"
-    bg3       = "#DDDDE8"
-    fg        = p["foreground"]
+    bg = "#fafafa"
+    bg2 = "#EBEBEB"
+    bg3 = "#DDDDE8"
+    fg = p["foreground"]
     selection = "#e8e8e8"
     selection2 = "#DDDDE8"
-    purple    = p["blue"]
-    purple2   = p["blue_bright"]
-    pink      = p["magenta"]
-    green     = p["green"]
-    yellow    = p["yellow"]
-    red       = p["red"]
-    cyan      = p["cyan"]
-    comment   = _hex_lerp(p["foreground"], "#fafafa", 0.6)
+    purple = p["blue"]
+    purple2 = p["blue_bright"]
+    pink = p["magenta"]
+    green = p["green"]
+    yellow = p["yellow"]
+    red = p["red"]
+    cyan = p["cyan"]
+    comment = _hex_lerp(p["foreground"], "#fafafa", 0.6)
 
     # Build Alucard .theme.json by adapting the dark theme structure
     theme = {
@@ -508,9 +513,7 @@ def _generate_pycharm_alucard_theme(
                 "warningBackground": yellow,
             },
             "VersionControl": {
-                "FileHistory": {
-                    "Commit": {"selectedBranchBackground": bg2}
-                },
+                "FileHistory": {"Commit": {"selectedBranchBackground": bg2}},
                 "GitLog": {
                     "headIconColor": yellow,
                     "localBranchIconColor": green,
@@ -568,10 +571,24 @@ def _generate_pycharm_alucard_theme(
         return None
     fleet = _parse_fleet_palette(dp_dir, "alucard")
     ansi_roles = (
-        "black", "red", "green", "yellow", "blue", "magenta", "cyan",
-        "foreground", "black_bright", "red_bright", "green_bright",
-        "yellow_bright", "blue_bright", "magenta_bright", "cyan_bright",
-        "selection_bg", "cursor", "white_bright",
+        "black",
+        "red",
+        "green",
+        "yellow",
+        "blue",
+        "magenta",
+        "cyan",
+        "foreground",
+        "black_bright",
+        "red_bright",
+        "green_bright",
+        "yellow_bright",
+        "blue_bright",
+        "magenta_bright",
+        "cyan_bright",
+        "selection_bg",
+        "cursor",
+        "white_bright",
     )
     named_map: dict[str, str] = {}
     for role in ansi_roles:
@@ -616,10 +633,7 @@ def _generate_pycharm_alucard_theme(
     xml = _option_hex_re.sub(_sub_token, xml)
 
     # Verify no dark Pro token survived and all backgrounds are light.
-    survivors = (
-        {t.lower() for t in re.findall(r'value="([0-9A-Fa-f]{6})"', xml)}
-        & set(named_map)
-    )
+    survivors = {t.lower() for t in re.findall(r'value="([0-9A-Fa-f]{6})"', xml)} & set(named_map)
     assert not survivors, f"Dark Pro tokens survived XML substitution: {sorted(survivors)}"
     for m in re.finditer(r'name="[A-Z_]*BACKGROUND[^"]*"\s+value="([0-9A-Fa-f]{6})"', xml):
         assert _relative_luminance("#" + m.group(1)) >= 0.55, (
@@ -641,6 +655,7 @@ def _generate_pycharm_alucard_theme(
 def _configure_jetbrains(home: str) -> None:
     """Configure JetBrains IDEs with Dracula Pro theme and sync with OS."""
     import glob as _glob
+
     if not is_macos():
         return
     dp_dir = os.path.join(xdg_data_home(), "dracula-pro")
@@ -716,18 +731,18 @@ def _configure_jetbrains(home: str) -> None:
             os.makedirs(alucard_plugin_dir, exist_ok=True)
             alucard_jar_path = os.path.join(alucard_plugin_dir, "dracula-pro-alucard.jar")
             plugin_xml = (
-                '<idea-plugin>\n'
+                "<idea-plugin>\n"
                 '  <idea-version since-build="191"/>\n'
-                '  <id>com.koopa.dracula-pro-alucard</id>\n'
-                '  <name>Dracula Pro Alucard</name>\n'
-                '  <version>1.0.0</version>\n'
-                '  <vendor>koopa</vendor>\n'
-                '  <depends>com.intellij.modules.lang</depends>\n'
+                "  <id>com.koopa.dracula-pro-alucard</id>\n"
+                "  <name>Dracula Pro Alucard</name>\n"
+                "  <version>1.0.0</version>\n"
+                "  <vendor>koopa</vendor>\n"
+                "  <depends>com.intellij.modules.lang</depends>\n"
                 '  <extensions defaultExtensionNs="com.intellij">\n'
                 f'    <themeProvider id="{_DP_ALUCARD_THEME_ID}"'
                 ' path="/themes/DraculaProAlucard.theme.json"/>\n'
-                '  </extensions>\n'
-                '</idea-plugin>\n'
+                "  </extensions>\n"
+                "</idea-plugin>\n"
             )
             with zipfile.ZipFile(alucard_jar_path, "w", zipfile.ZIP_DEFLATED) as jar:
                 jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
@@ -750,15 +765,15 @@ def _configure_jetbrains(home: str) -> None:
             light_scheme = "Default"
         active_id = selected_light_id if is_light else selected_dark_id
         laf_content = (
-            '<application>\n'
+            "<application>\n"
             '  <component name="LafManager" autodetect="true">\n'
             f'    <laf themeId="{active_id}" />\n'
             f'    <preferred-light-laf themeId="{selected_light_id}" />\n'
             f'    <preferred-dark-laf themeId="{selected_dark_id}" />\n'
             f'    <preferred-light-editor-scheme editorSchemeId="{light_scheme}" />\n'
             f'    <preferred-dark-editor-scheme editorSchemeId="{dark_scheme}" />\n'
-            '  </component>\n'
-            '</application>\n'
+            "  </component>\n"
+            "</application>\n"
         )
         with open(laf_path, "w") as fh:
             fh.write(laf_content)
@@ -779,11 +794,11 @@ def _configure_jetbrains(home: str) -> None:
         else:
             with open(general_xml_path, "w") as fh:
                 fh.write(
-                    '<application>\n'
+                    "<application>\n"
                     '  <component name="Registry">\n'
                     '    <entry key="ide.mac.appearance.mode" value="system" />\n'
-                    '  </component>\n'
-                    '</application>\n'
+                    "  </component>\n"
+                    "</application>\n"
                 )
 
         if newly_installed:
@@ -812,10 +827,12 @@ def _configure_koopa_color_mode_sync(home: str) -> None:
         targets.append((code, os.path.join(home, ".vscode", "extensions")))
     code_server = shutil.which("code-server")
     if code_server:
-        targets.append((
-            code_server,
-            os.path.join(home, ".local", "share", "code-server", "extensions"),
-        ))
+        targets.append(
+            (
+                code_server,
+                os.path.join(home, ".local", "share", "code-server", "extensions"),
+            )
+        )
     positron = _positron_cli(home)
     if positron:
         targets.append((positron, _positron_ext_dir(home)))
@@ -827,7 +844,10 @@ def _configure_koopa_color_mode_sync(home: str) -> None:
         targets.append((antigravity, _antigravity_ext_dir(home)))
     for binary, ext_dir in targets:
         _install_vscode_extension(
-            vsix, dir_prefix, ext_dir, binary,
+            vsix,
+            dir_prefix,
+            ext_dir,
+            binary,
             "koopa-color-mode-sync extension",
         )
 
@@ -851,6 +871,41 @@ def _warn_on_missing_dracula_pro_sources(dp_dir: str) -> None:
     for path in required:
         if not os.path.exists(path):
             print(f"Dracula Pro: expected bundle file not found: '{path}'.")
+
+
+_GIT_CONFIG_RENAMES = (
+    ("config-private", "config-identity-default"),
+    ("config-personal", "config-identity-personal"),
+    ("config-work", "config-identity-work"),
+)
+_GIT_CONFIG_RETIRED = (
+    "dracula-pro-colorblind.gitconfig",
+    "dracula-pro-alucard-colorblind.gitconfig",
+)
+
+
+def _migrate_git_config_names(home: str) -> None:
+    """Move legacy ~/.config/git include files to their current names.
+
+    Identity files are user-owned, so a legacy file is renamed only when the
+    new name is free; an existing new file always wins and the legacy file is
+    left in place. Retired theme fragments are regenerated under themes/.
+    """
+    git_config_dir = os.path.join(home, ".config", "git")
+    if not os.path.isdir(git_config_dir):
+        return
+    for old, new in _GIT_CONFIG_RENAMES:
+        old_path = os.path.join(git_config_dir, old)
+        new_path = os.path.join(git_config_dir, new)
+        if os.path.isfile(old_path) and not os.path.lexists(new_path):
+            os.rename(old_path, new_path)
+            print(f"Renamed: {old_path} -> {new_path}", file=sys.stderr)
+        elif os.path.isfile(old_path):
+            print(f"Warning: both {old} and {new} exist; leaving {old}", file=sys.stderr)
+    for name in _GIT_CONFIG_RETIRED:
+        path = os.path.join(git_config_dir, name)
+        if os.path.isfile(path):
+            os.remove(path)
 
 
 def _configure_dracula_pro(home: str, xdg_data: str) -> None:
@@ -877,7 +932,11 @@ def _configure_dracula_pro(home: str, xdg_data: str) -> None:
         # only script-local `s:` functions, so re-sourcing it under a
         # second file name is harmless.
         airline_shim_dir = os.path.join(
-            vim_themes, "dracula_pro_airline", "autoload", "airline", "themes",
+            vim_themes,
+            "dracula_pro_airline",
+            "autoload",
+            "airline",
+            "themes",
         )
         mkdir(airline_shim_dir)
         airline_vendor_file = os.path.join(
@@ -910,38 +969,44 @@ def _configure_dracula_pro(home: str, xdg_data: str) -> None:
                 with open(dest, "w") as fh:
                     fh.write(theme)
     # VS Code / Positron: install VSIX if missing or version doesn't match.
-    vsix = os.path.join(
-        dp_dir, "themes", "visual-studio-code", "dracula-pro.vsix"
-    )
+    vsix = os.path.join(dp_dir, "themes", "visual-studio-code", "dracula-pro.vsix")
     if os.path.isfile(vsix):
         dp_prefix = "dracula-theme-pro.theme-dracula-pro-"
         code = _vscode_cli(home)
         if code:
             _install_vscode_extension(
-                vsix, dp_prefix,
+                vsix,
+                dp_prefix,
                 os.path.join(home, ".vscode", "extensions"),
-                code, "Dracula Pro VS Code extension",
+                code,
+                "Dracula Pro VS Code extension",
             )
         positron = _positron_cli(home)
         if positron:
             _install_vscode_extension(
-                vsix, dp_prefix,
+                vsix,
+                dp_prefix,
                 _positron_ext_dir(home),
-                positron, "Dracula Pro Positron extension",
+                positron,
+                "Dracula Pro Positron extension",
             )
         cursor = shutil.which("cursor")
         if cursor:
             _install_vscode_extension(
-                vsix, dp_prefix,
+                vsix,
+                dp_prefix,
                 _cursor_ext_dir(home),
-                cursor, "Dracula Pro Cursor extension",
+                cursor,
+                "Dracula Pro Cursor extension",
             )
         antigravity = shutil.which("antigravity")
         if antigravity:
             _install_vscode_extension(
-                vsix, dp_prefix,
+                vsix,
+                dp_prefix,
                 _antigravity_ext_dir(home),
-                antigravity, "Dracula Pro Antigravity extension",
+                antigravity,
+                "Dracula Pro Antigravity extension",
             )
     # Colorblind-safe diff/status colors (delta, git native [color], VS Code
     # workbench.colorCustomizations): generated here, pre-chezmoi, not in
@@ -960,37 +1025,27 @@ def _configure_dracula_pro(home: str, xdg_data: str) -> None:
     mkdir(delta_dir)
     dark_diff_colors = _generate_delta_diff_colors_gitconfig(dp_dir, diff_variant)
     if dark_diff_colors:
-        with open(
-            os.path.join(delta_dir, "dracula-pro-diff-colors.gitconfig"), "w"
-        ) as fh:
+        with open(os.path.join(delta_dir, "dracula-pro-diff-colors.gitconfig"), "w") as fh:
             fh.write(dark_diff_colors)
     alucard_diff_colors = _generate_delta_diff_colors_gitconfig(dp_dir, "alucard")
     if alucard_diff_colors:
-        with open(
-            os.path.join(delta_dir, "dracula-pro-alucard-diff-colors.gitconfig"), "w"
-        ) as fh:
+        with open(os.path.join(delta_dir, "dracula-pro-alucard-diff-colors.gitconfig"), "w") as fh:
             fh.write(alucard_diff_colors)
-    git_config_dir = os.path.join(home, ".config", "git")
-    mkdir(git_config_dir)
+    git_themes_dir = os.path.join(home, ".config", "git", "themes")
+    mkdir(git_themes_dir)
     dark_native_colors = _generate_git_native_diff_gitconfig(dp_dir, diff_variant)
     if dark_native_colors:
-        with open(
-            os.path.join(git_config_dir, "dracula-pro-colorblind.gitconfig"), "w"
-        ) as fh:
+        with open(os.path.join(git_themes_dir, "dracula-pro.gitconfig"), "w") as fh:
             fh.write(dark_native_colors)
     alucard_native_colors = _generate_git_native_diff_gitconfig(dp_dir, "alucard")
     if alucard_native_colors:
-        with open(
-            os.path.join(git_config_dir, "dracula-pro-alucard-colorblind.gitconfig"), "w"
-        ) as fh:
+        with open(os.path.join(git_themes_dir, "dracula-pro-alucard.gitconfig"), "w") as fh:
             fh.write(alucard_native_colors)
     vscode_diff_colors = _generate_vscode_diff_colorcustomizations(dp_dir, diff_variant)
     if vscode_diff_colors:
         koopa_config_dir = os.path.join(xdg_config_home(), "koopa")
         mkdir(koopa_config_dir)
-        with open(
-            os.path.join(koopa_config_dir, "vscode-diff-colors.json"), "w"
-        ) as fh:
+        with open(os.path.join(koopa_config_dir, "vscode-diff-colors.json"), "w") as fh:
             fh.write(vscode_diff_colors)
 
 
@@ -1007,11 +1062,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
     alacritty_themes = os.path.join(home, ".config", "alacritty", "themes")
     alacritty_src_dir = os.path.join(dp_dir, "themes", "alacritty", "themes")
     if os.path.isdir(alacritty_themes) and os.path.isdir(alacritty_src_dir):
-        variant_file = (
-            "dracula-pro.toml"
-            if variant == "pro"
-            else f"dracula-pro-{variant}.toml"
-        )
+        variant_file = "dracula-pro.toml" if variant == "pro" else f"dracula-pro-{variant}.toml"
         dark_src = os.path.join(alacritty_src_dir, variant_file)
         if os.path.isfile(dark_src):
             ln(dark_src, os.path.join(alacritty_themes, "dracula-pro.toml"))
@@ -1043,13 +1094,9 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
     # Terminal.app: symlink selected variant into ~/.config/koopa/terminal-themes/
     # for the same reason (stable location outside the reinstallable prefix).
     terminal_src_name = _dracula_pro_file_name(variant, ".terminal")
-    terminal_src = os.path.join(
-        dp_dir, "themes", "terminal-app", terminal_src_name
-    )
+    terminal_src = os.path.join(dp_dir, "themes", "terminal-app", terminal_src_name)
     if os.path.isfile(terminal_src):
-        terminal_staging = os.path.join(
-            xdg_config_home(), "koopa", "terminal-themes"
-        )
+        terminal_staging = os.path.join(xdg_config_home(), "koopa", "terminal-themes")
         mkdir(terminal_staging)
         _prune_dangling_bundle_links(terminal_staging, dp_dir)
         ln(terminal_src, os.path.join(terminal_staging, "dracula-pro.terminal"))
@@ -1108,12 +1155,8 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                     os.path.join(hyper_staging, f),
                 )
     # JetBrains: symlink plugin zip into ~/.config/koopa/jetbrains-theme/.
-    jetbrains_staging = os.path.join(
-        xdg_config_home(), "koopa", "jetbrains-theme"
-    )
-    jetbrains_src = os.path.join(
-        dp_dir, "themes", "jetbrains", "dracula-pro.zip"
-    )
+    jetbrains_staging = os.path.join(xdg_config_home(), "koopa", "jetbrains-theme")
+    jetbrains_src = os.path.join(dp_dir, "themes", "jetbrains", "dracula-pro.zip")
     if os.path.isfile(jetbrains_src):
         mkdir(jetbrains_staging)
         ln(
@@ -1121,9 +1164,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
             os.path.join(jetbrains_staging, "dracula-pro.zip"),
         )
     # Windows Terminal: symlink all variant JSON files into staging dir.
-    wt_staging = os.path.join(
-        xdg_config_home(), "koopa", "windows-terminal-themes"
-    )
+    wt_staging = os.path.join(xdg_config_home(), "koopa", "windows-terminal-themes")
     wt_src = os.path.join(dp_dir, "themes", "windows-terminal")
     if os.path.isdir(wt_src):
         mkdir(wt_staging)
@@ -1134,9 +1175,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                     os.path.join(wt_staging, f),
                 )
     # Insomnia: symlink plugin dir if Insomnia is installed.
-    insomnia_plugins = os.path.join(
-        home, "Library", "Application Support", "Insomnia", "plugins"
-    )
+    insomnia_plugins = os.path.join(home, "Library", "Application Support", "Insomnia", "plugins")
     insomnia_src = os.path.join(dp_dir, "themes", "insomnia", "dracula-pro")
     if os.path.isdir(insomnia_src) and os.path.isdir(insomnia_plugins):
         ln(insomnia_src, os.path.join(insomnia_plugins, "dracula-pro"))
@@ -1160,9 +1199,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                 )
     # gnome-terminal: run variant install.sh non-interactively (Linux only).
     if not is_macos():
-        gnome_install_sh = os.path.join(
-            dp_dir, "themes", "gnome-terminal", variant, "install.sh"
-        )
+        gnome_install_sh = os.path.join(dp_dir, "themes", "gnome-terminal", variant, "install.sh")
         if os.path.isfile(gnome_install_sh):
             subprocess.run(
                 ["bash", gnome_install_sh],
@@ -1203,9 +1240,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                 fh.write(pro_conf)
         alucard_conf = _generate_tmux_alucard_conf(dp_dir)
         if alucard_conf:
-            with open(
-                os.path.join(tmux_colors, "dracula-pro-alucard.conf"), "w"
-            ) as fh:
+            with open(os.path.join(tmux_colors, "dracula-pro-alucard.conf"), "w") as fh:
                 fh.write(alucard_conf)
     # Claude Code: generate custom theme files. settings.json.tmpl selects
     # "custom:dracula-pro-auto", which holds the palette for the current OS
@@ -1222,9 +1257,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                 fh.write(claude_dark)
         claude_alucard = _generate_claude_dracula_pro_theme(dp_dir, "alucard")
         if claude_alucard:
-            with open(
-                os.path.join(claude_themes, "dracula-pro-alucard.json"), "w"
-            ) as fh:
+            with open(os.path.join(claude_themes, "dracula-pro-alucard.json"), "w") as fh:
                 fh.write(claude_alucard)
         if claude_dark and claude_alucard:
             is_light = os.environ.get("KOOPA_COLOR_MODE", "dark") == "light"
@@ -1277,24 +1310,18 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
                 fh.write(zsh_palette)
         alucard_palette = _generate_zsh_dracula_pro_palette(dp_dir, "alucard")
         if alucard_palette:
-            with open(
-                os.path.join(zsh_config, "dracula-pro-alucard-colors.zsh"), "w"
-            ) as fh:
+            with open(os.path.join(zsh_config, "dracula-pro-alucard-colors.zsh"), "w") as fh:
                 fh.write(alucard_palette)
     # Fish: generate fzf palette files sourced at runtime by conf.d/koopa.fish.
     fish_config = os.path.join(home, ".config", "fish")
     if os.path.isdir(fish_config):
         fish_palette = _generate_fish_dracula_pro_palette(dp_dir, variant)
         if fish_palette:
-            with open(
-                os.path.join(fish_config, "dracula-pro-colors.fish"), "w"
-            ) as fh:
+            with open(os.path.join(fish_config, "dracula-pro-colors.fish"), "w") as fh:
                 fh.write(fish_palette)
         fish_alucard_palette = _generate_fish_dracula_pro_palette(dp_dir, "alucard")
         if fish_alucard_palette:
-            with open(
-                os.path.join(fish_config, "dracula-pro-alucard-colors.fish"), "w"
-            ) as fh:
+            with open(os.path.join(fish_config, "dracula-pro-alucard-colors.fish"), "w") as fh:
                 fh.write(fish_alucard_palette)
     # Kitty: generate Dracula Pro theme conf files for selected variant and Alucard.
     kitty_themes = os.path.join(home, ".config", "kitty", "themes")
@@ -1392,9 +1419,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
         # Always generate Alucard (light) variant as well.
         alucard_css = _generate_rstudio_rstheme(dp_dir, "alucard", template_rstheme)
         if alucard_css:
-            with open(
-                os.path.join(rstudio_themes, "dracula-pro-alucard.rstheme"), "w"
-            ) as fh:
+            with open(os.path.join(rstudio_themes, "dracula-pro-alucard.rstheme"), "w") as fh:
                 fh.write(alucard_css)
     # BBEdit 16 is sandboxed — TCC blocks writes to ~/Library/Application Support/BBEdit/.
     # Generate .bbColorScheme files into the source dir; user opens them in BBEdit to install.
@@ -1432,9 +1457,7 @@ def _configure_dracula_pro_post(home: str, xdg_data: str) -> None:
             if os.path.isdir(bbedit_icloud):
                 print("BBEdit: color schemes installed via iCloud sync.")
             else:
-                print(
-                    f"BBEdit: open .bbColorScheme files from {bbedit_out} in BBEdit to install."
-                )
+                print(f"BBEdit: open .bbColorScheme files from {bbedit_out} in BBEdit to install.")
 
 
 def _parse_ghostty_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
@@ -1459,34 +1482,32 @@ def _parse_ghostty_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
     fg = extras.get("foreground", ansi.get(7, "#F8F8F2"))
     bg = extras.get("background", ansi.get(0, "#282a36"))
     return {
-        "foreground":   fg,
+        "foreground": fg,
         "selection_bg": extras.get("selection-background", ansi.get(8, "#44475a")),
-        "red":          ansi.get(1, "#ff5555"),
-        "green":        ansi.get(2, "#50fa7b"),
-        "yellow":       ansi.get(3, "#f1fa8c"),
-        "blue":         ansi.get(4, "#bd93f9"),
-        "magenta":      ansi.get(5, "#ff79c6"),
-        "cyan":         ansi.get(6, "#8be9fd"),
-        "black":        ansi.get(0, "#282a36"),
+        "red": ansi.get(1, "#ff5555"),
+        "green": ansi.get(2, "#50fa7b"),
+        "yellow": ansi.get(3, "#f1fa8c"),
+        "blue": ansi.get(4, "#bd93f9"),
+        "magenta": ansi.get(5, "#ff79c6"),
+        "cyan": ansi.get(6, "#8be9fd"),
+        "black": ansi.get(0, "#282a36"),
         # Raw ANSI slot 8. Only safe as a *background* (e.g. an inactive tab
         # panel) -- too low-contrast to use as text. Use "comment" for text.
         "black_bright": ansi.get(8, "#6272a4"),
-        "red_bright":   ansi.get(9, "#ff6e6e"),
+        "red_bright": ansi.get(9, "#ff6e6e"),
         "green_bright": ansi.get(10, "#69ff94"),
         "yellow_bright": ansi.get(11, "#ffffa5"),
-        "blue_bright":  ansi.get(12, "#d6acff"),
+        "blue_bright": ansi.get(12, "#d6acff"),
         "magenta_bright": ansi.get(13, "#ff92df"),
-        "cyan_bright":  ansi.get(14, "#a4ffff"),
+        "cyan_bright": ansi.get(14, "#a4ffff"),
         # Readable dim/comment text color -- see _dracula_dim_color().
-        "comment":      _dracula_dim_color(dp_dir, variant, fg, bg),
-        "cursor":       extras.get("cursor-color", "#6272a4"),
+        "comment": _dracula_dim_color(dp_dir, variant, fg, bg),
+        "cursor": extras.get("cursor-color", "#6272a4"),
         "white_bright": ansi.get(15, "#ffffff"),
     }
 
 
-_VIM_PALETTE_RE = re.compile(
-    r"^let g:dracula_pro#palette\.([a-z_]+)\s*=\s*\['(#[0-9A-Fa-f]{6})'"
-)
+_VIM_PALETTE_RE = re.compile(r"^let g:dracula_pro#palette\.([a-z_]+)\s*=\s*\['(#[0-9A-Fa-f]{6})'")
 
 
 def _parse_vim_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
@@ -1502,9 +1523,7 @@ def _parse_vim_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
     vim_dir = os.path.join(dp_dir, "themes", "vim")
     paths = [os.path.join(vim_dir, "autoload", "dracula-pro.vim")]
     if variant != "pro":
-        paths.append(
-            os.path.join(vim_dir, "colors", _dracula_pro_file_name(variant, ".vim"))
-        )
+        paths.append(os.path.join(vim_dir, "colors", _dracula_pro_file_name(variant, ".vim")))
     if not all(os.path.isfile(path) for path in paths):
         return None
     palette: dict[str, str] = {}
@@ -1517,9 +1536,7 @@ def _parse_vim_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
     return palette or None
 
 
-def _dracula_dim_color(
-    dp_dir: str, variant: str, fallback_fg: str, fallback_bg: str
-) -> str:
+def _dracula_dim_color(dp_dir: str, variant: str, fallback_fg: str, fallback_bg: str) -> str:
     """Return a dim-but-readable color for ANSI slot 8.
 
     Every Dracula Pro variant sets slot 8 within ~2.4:1 contrast of its own
@@ -1707,14 +1724,14 @@ def _generate_tmux_alucard_conf(dp_dir: str) -> str | None:
     p = _parse_ghostty_palette(dp_dir, "alucard")
     if not p:
         return None
-    fg = p["foreground"]       # #383a42
+    fg = p["foreground"]  # #383a42
     bg = "#fafafa"
     selection = "#e8e8e8"
     border_active = p["blue"]  # #a626a4
     border_inactive = "#e8e8e8"
-    comment = p["comment"]     # #a0a1a7
-    green = p["green"]         # #50a14f
-    blue = p["blue"]           # #a626a4
+    comment = p["comment"]  # #a0a1a7
+    green = p["green"]  # #50a14f
+    blue = p["blue"]  # #a626a4
     return f"""\
 # Dracula Pro Alucard color palette.
 # Auto-generated by koopa dotfiles install from local Dracula Pro source.
@@ -1752,9 +1769,9 @@ def _generate_delta_diff_colors_gitconfig(dp_dir: str, variant: str) -> str | No
     if not palette:
         return None
     return f"""\
-[delta "theme_{'dark' if variant != 'alucard' else 'light'}"]
-    plus-style = syntax "{palette['added_bg']}"
-    minus-style = syntax "{palette['removed_bg']}"
+[delta "theme_{"dark" if variant != "alucard" else "light"}"]
+    plus-style = syntax "{palette["added_bg"]}"
+    minus-style = syntax "{palette["removed_bg"]}"
 """
 
 
@@ -1828,14 +1845,14 @@ def _generate_git_native_diff_gitconfig(dp_dir: str, variant: str) -> str | None
     meta = _dracula_dim_color(dp_dir, variant, p["fg"], p["bg"])
     return f"""\
 [color "branch"]
-    remote = "{p['raw_cyan']}"
+    remote = "{p["raw_cyan"]}"
 [color "diff"]
     meta = "{meta}"
-    new = "{p['raw_added']}"
-    old = "{p['raw_removed']}"
+    new = "{p["raw_added"]}"
+    old = "{p["raw_removed"]}"
 [color "status"]
-    added = "{p['raw_added']}"
-    changed = "{p['raw_modified']}"
+    added = "{p["raw_added"]}"
+    changed = "{p["raw_modified"]}"
 """
 
 
@@ -1925,10 +1942,10 @@ def _generate_vscode_diff_colorcustomizations(dp_dir: str, variant: str) -> str 
         return "\n".join(lines)
 
     return f"""\
-    "[{dark['vscode_theme_label']}]": {{
+    "[{dark["vscode_theme_label"]}]": {{
 {_block(dark)}
     }},
-    "[{light['vscode_theme_label']}]": {{
+    "[{light["vscode_theme_label"]}]": {{
 {_block(light)}
     }}
 """
@@ -2007,31 +2024,31 @@ background = "{bg}"
 cursor_fg = "{bg}"
 cursor_bg = "{fg}"
 selection_fg = "{fg}"
-selection_bg = "{p['selection_bg']}"
+selection_bg = "{p["selection_bg"]}"
 
 ansi = [
-  "{p['black']}", "{p['red']}", "{p['green']}", "{p['yellow']}",
-  "{p['blue']}", "{p['magenta']}", "{p['cyan']}", "{fg}",
+  "{p["black"]}", "{p["red"]}", "{p["green"]}", "{p["yellow"]}",
+  "{p["blue"]}", "{p["magenta"]}", "{p["cyan"]}", "{fg}",
 ]
 brights = [
-  "{p['comment']}", "{p['red_bright']}", "{p['green_bright']}", "{p['yellow_bright']}",
-  "{p['blue_bright']}", "{p['magenta_bright']}", "{p['cyan_bright']}", "#FFFFFF",
+  "{p["comment"]}", "{p["red_bright"]}", "{p["green_bright"]}", "{p["yellow_bright"]}",
+  "{p["blue_bright"]}", "{p["magenta_bright"]}", "{p["cyan_bright"]}", "#FFFFFF",
 ]
 
 [colors.tab_bar]
 background = "{bg}"
 
 [colors.tab_bar.active_tab]
-bg_color = "{p['blue']}"
+bg_color = "{p["blue"]}"
 fg_color = "{fg}"
 
 [colors.tab_bar.inactive_tab]
-bg_color = "{p['black_bright']}"
-fg_color = "{p['comment']}"
+bg_color = "{p["black_bright"]}"
+fg_color = "{p["comment"]}"
 
 [colors.tab_bar.new_tab]
 bg_color = "{bg}"
-fg_color = "{p['comment']}"
+fg_color = "{p["comment"]}"
 """
 
 
@@ -2042,18 +2059,18 @@ def _generate_lig_dracula_pro_toml(dp_dir: str, variant: str) -> str | None:
         return None
     return f"""\
 [colors]
-bg = "{p['bg']}"
-fg = "{p['fg']}"
-selected_bg = "{p['selection']}"
-selected_fg = "{p['fg']}"
-description_fg = "{p['comment']}"
-selected_description_fg = "{p['fg']}"
-match_fg = "{p['purple']}"
-border_fg = "{p['comment']}"
+bg = "{p["bg"]}"
+fg = "{p["fg"]}"
+selected_bg = "{p["selection"]}"
+selected_fg = "{p["fg"]}"
+description_fg = "{p["comment"]}"
+selected_description_fg = "{p["fg"]}"
+match_fg = "{p["purple"]}"
+border_fg = "{p["comment"]}"
 border_bg = "default"
-scrollbar_fg = "{p['selection']}"
-scrollbar_thumb = "{p['comment']}"
-info_fg = "{p['comment']}"
+scrollbar_fg = "{p["selection"]}"
+scrollbar_thumb = "{p["comment"]}"
+info_fg = "{p["comment"]}"
 """
 
 
@@ -2092,10 +2109,10 @@ name = "{theme_name}"
 Important = "{fg}"
 Title = "{fg}"
 Annotation = "{comment}"
-Guidance = "{p['cyan']}"
-AlertInfo = "{p['green']}"
-AlertWarn = "{p['yellow']}"
-AlertError = "{p['red']}"
+Guidance = "{p["cyan"]}"
+AlertInfo = "{p["green"]}"
+AlertWarn = "{p["yellow"]}"
+AlertError = "{p["red"]}"
 Muted = "{comment}"
 """
 
@@ -2119,137 +2136,137 @@ def _generate_btop_dracula_pro_theme(dp_dir: str, variant: str) -> str | None:
 #{theme_name} theme
 # Auto-generated by koopa dotfiles install from local Dracula Pro source.
 
-theme[main_bg]="{p['bg']}"
-theme[main_fg]="{p['fg']}"
-theme[title]="{p['fg']}"
-theme[hi_fg]="{p['purple']}"
-theme[selected_bg]="{p['selection']}"
-theme[selected_fg]="{p['fg']}"
-theme[inactive_fg]="{p['comment']}"
-theme[graph_text]="{p['fg']}"
-theme[meter_bg]="{p['bgdark']}"
-theme[proc_misc]="{p['purple']}"
-theme[cpu_box]="{p['purple']}"
-theme[mem_box]="{p['green']}"
-theme[net_box]="{p['red']}"
-theme[proc_box]="{p['cyan']}"
-theme[div_line]="{p['comment']}"
+theme[main_bg]="{p["bg"]}"
+theme[main_fg]="{p["fg"]}"
+theme[title]="{p["fg"]}"
+theme[hi_fg]="{p["purple"]}"
+theme[selected_bg]="{p["selection"]}"
+theme[selected_fg]="{p["fg"]}"
+theme[inactive_fg]="{p["comment"]}"
+theme[graph_text]="{p["fg"]}"
+theme[meter_bg]="{p["bgdark"]}"
+theme[proc_misc]="{p["purple"]}"
+theme[cpu_box]="{p["purple"]}"
+theme[mem_box]="{p["green"]}"
+theme[net_box]="{p["red"]}"
+theme[proc_box]="{p["cyan"]}"
+theme[div_line]="{p["comment"]}"
 
-theme[temp_start]="{p['purple']}"
-theme[temp_mid]="{p['pink']}"
-theme[temp_end]="{p['red']}"
+theme[temp_start]="{p["purple"]}"
+theme[temp_mid]="{p["pink"]}"
+theme[temp_end]="{p["red"]}"
 
-theme[cpu_start]="{p['purple']}"
-theme[cpu_mid]="{p['cyan']}"
-theme[cpu_end]="{p['green']}"
+theme[cpu_start]="{p["purple"]}"
+theme[cpu_mid]="{p["cyan"]}"
+theme[cpu_end]="{p["green"]}"
 
-theme[free_start]="{_hex_lerp(p['pink'], p['bg'], 0.5)}"
-theme[free_mid]="{p['pink']}"
-theme[free_end]="{_hex_lerp(p['pink'], p['fg'], 0.3)}"
+theme[free_start]="{_hex_lerp(p["pink"], p["bg"], 0.5)}"
+theme[free_mid]="{p["pink"]}"
+theme[free_end]="{_hex_lerp(p["pink"], p["fg"], 0.3)}"
 
-theme[cached_start]="{_hex_lerp(p['cyan'], p['bg'], 0.5)}"
-theme[cached_mid]="{p['cyan']}"
-theme[cached_end]="{_hex_lerp(p['cyan'], p['fg'], 0.3)}"
+theme[cached_start]="{_hex_lerp(p["cyan"], p["bg"], 0.5)}"
+theme[cached_mid]="{p["cyan"]}"
+theme[cached_end]="{_hex_lerp(p["cyan"], p["fg"], 0.3)}"
 
-theme[available_start]="{_hex_lerp(p['orange'], p['bg'], 0.5)}"
-theme[available_mid]="{p['orange']}"
-theme[available_end]="{_hex_lerp(p['orange'], p['fg'], 0.3)}"
+theme[available_start]="{_hex_lerp(p["orange"], p["bg"], 0.5)}"
+theme[available_mid]="{p["orange"]}"
+theme[available_end]="{_hex_lerp(p["orange"], p["fg"], 0.3)}"
 
-theme[used_start]="{_hex_lerp(p['green'], p['bg'], 0.5)}"
-theme[used_mid]="{p['green']}"
-theme[used_end]="{_hex_lerp(p['green'], p['fg'], 0.3)}"
+theme[used_start]="{_hex_lerp(p["green"], p["bg"], 0.5)}"
+theme[used_mid]="{p["green"]}"
+theme[used_end]="{_hex_lerp(p["green"], p["fg"], 0.3)}"
 
-theme[download_start]="{p['purple']}"
-theme[download_mid]="{p['green']}"
-theme[download_end]="{p['cyan']}"
+theme[download_start]="{p["purple"]}"
+theme[download_mid]="{p["green"]}"
+theme[download_end]="{p["cyan"]}"
 
-theme[upload_start]="{_hex_lerp(p['pink'], p['fg'], 0.3)}"
-theme[upload_mid]="{p['pink']}"
-theme[upload_end]="{_hex_lerp(p['pink'], p['red'], 0.5)}"
+theme[upload_start]="{_hex_lerp(p["pink"], p["fg"], 0.3)}"
+theme[upload_mid]="{p["pink"]}"
+theme[upload_end]="{_hex_lerp(p["pink"], p["red"], 0.5)}"
 
-theme[process_start]="{p['green']}"
-theme[process_mid]="{_hex_lerp(p['green'], p['comment'], 0.5)}"
-theme[process_end]="{p['comment']}"
+theme[process_start]="{p["green"]}"
+theme[process_mid]="{_hex_lerp(p["green"], p["comment"], 0.5)}"
+theme[process_end]="{p["comment"]}"
 """
 
 
 _ZSH_HIGHLIGHT_ROLES = [
-    ("alias",                                   "green"),
-    ("arg0",                                    "foreground"),
-    ("assign",                                  "foreground"),
-    ("autodirectory",                           "yellow"),
-    ("back-dollar-quoted-argument",             "magenta"),
-    ("back-double-quoted-argument",             "magenta"),
-    ("back-quoted-argument-delimiter",          "magenta"),
-    ("back-quoted-argument-unclosed",           "red"),
-    ("back-quoted-argument",                    "blue"),
-    ("builtin",                                 "cyan"),
-    ("command-substitution-delimiter-quoted",   "yellow"),
+    ("alias", "green"),
+    ("arg0", "foreground"),
+    ("assign", "foreground"),
+    ("autodirectory", "yellow"),
+    ("back-dollar-quoted-argument", "magenta"),
+    ("back-double-quoted-argument", "magenta"),
+    ("back-quoted-argument-delimiter", "magenta"),
+    ("back-quoted-argument-unclosed", "red"),
+    ("back-quoted-argument", "blue"),
+    ("builtin", "cyan"),
+    ("command-substitution-delimiter-quoted", "yellow"),
     ("command-substitution-delimiter-unquoted", "foreground"),
-    ("command-substitution-delimiter",          "foreground"),
-    ("command-substitution-quoted",             "yellow"),
-    ("command",                                 "green"),
-    ("commandseparator",                        "magenta"),
-    ("comment",                                 "comment"),
-    ("cursor",                                  None),
-    ("default",                                 "foreground"),
-    ("dollar-double-quoted-argument",           "foreground"),
-    ("dollar-quoted-argument-unclosed",         "red"),
-    ("dollar-quoted-argument",                  "foreground"),
-    ("double-hyphen-option",                    "yellow"),
-    ("double-quoted-argument-unclosed",         "red"),
-    ("double-quoted-argument",                  "yellow"),
-    ("function",                                "green"),
-    ("global-alias",                            "green"),
-    ("globbing",                                "foreground"),
-    ("hashed-command",                          "cyan"),
-    ("history-expansion",                       "blue"),
-    ("named-fd",                                "foreground"),
-    ("numeric-fd",                              "foreground"),
-    ("path",                                    "foreground"),
-    ("path_pathseparator",                      "magenta"),
-    ("path_prefix",                             "foreground"),
-    ("path_prefix_pathseparator",               "magenta"),
-    ("precommand",                              "green_italic"),
-    ("process-substitution-delimiter",          "foreground"),
-    ("rc-quote",                                "yellow"),
-    ("redirection",                             "foreground"),
-    ("reserved-word",                           "cyan"),
-    ("single-hyphen-option",                    "yellow"),
-    ("single-quoted-argument-unclosed",         "red"),
-    ("single-quoted-argument",                  "yellow"),
-    ("suffix-alias",                            "green"),
-    ("unknown-token",                           "red"),
+    ("command-substitution-delimiter", "foreground"),
+    ("command-substitution-quoted", "yellow"),
+    ("command", "green"),
+    ("commandseparator", "magenta"),
+    ("comment", "comment"),
+    ("cursor", None),
+    ("default", "foreground"),
+    ("dollar-double-quoted-argument", "foreground"),
+    ("dollar-quoted-argument-unclosed", "red"),
+    ("dollar-quoted-argument", "foreground"),
+    ("double-hyphen-option", "yellow"),
+    ("double-quoted-argument-unclosed", "red"),
+    ("double-quoted-argument", "yellow"),
+    ("function", "green"),
+    ("global-alias", "green"),
+    ("globbing", "foreground"),
+    ("hashed-command", "cyan"),
+    ("history-expansion", "blue"),
+    ("named-fd", "foreground"),
+    ("numeric-fd", "foreground"),
+    ("path", "foreground"),
+    ("path_pathseparator", "magenta"),
+    ("path_prefix", "foreground"),
+    ("path_prefix_pathseparator", "magenta"),
+    ("precommand", "green_italic"),
+    ("process-substitution-delimiter", "foreground"),
+    ("rc-quote", "yellow"),
+    ("redirection", "foreground"),
+    ("reserved-word", "cyan"),
+    ("single-hyphen-option", "yellow"),
+    ("single-quoted-argument-unclosed", "red"),
+    ("single-quoted-argument", "yellow"),
+    ("suffix-alias", "green"),
+    ("unknown-token", "red"),
 ]
 
 
 _FISH_COLOR_ROLES = [
-    ("fish_color_normal",                    "foreground"),
-    ("fish_color_command",                   "green"),
-    ("fish_color_keyword",                   "cyan"),
-    ("fish_color_quote",                     "yellow"),
-    ("fish_color_redirection",               "magenta"),
-    ("fish_color_end",                       "magenta"),
-    ("fish_color_error",                     "red"),
-    ("fish_color_param",                     "foreground"),
-    ("fish_color_option",                    "foreground"),
-    ("fish_color_comment",                   "dim"),
-    ("fish_color_selection",                 "selection_bg"),
-    ("fish_color_operator",                  "magenta"),
-    ("fish_color_escape",                    "cyan"),
-    ("fish_color_autosuggestion",            "autosuggest"),
-    ("fish_color_cwd",                       "green"),
-    ("fish_color_cwd_root",                  "red"),
-    ("fish_color_user",                      "cyan"),
-    ("fish_color_host",                      "foreground"),
-    ("fish_color_host_remote",               "yellow"),
-    ("fish_color_cancel",                    "red"),
-    ("fish_color_search_match",              "selection_bg"),
-    ("fish_color_valid_path",                "underline"),
-    ("fish_pager_color_progress",            "dim"),
-    ("fish_pager_color_prefix",              "cyan_bold"),
-    ("fish_pager_color_completion",          "foreground"),
-    ("fish_pager_color_description",         "yellow"),
+    ("fish_color_normal", "foreground"),
+    ("fish_color_command", "green"),
+    ("fish_color_keyword", "cyan"),
+    ("fish_color_quote", "yellow"),
+    ("fish_color_redirection", "magenta"),
+    ("fish_color_end", "magenta"),
+    ("fish_color_error", "red"),
+    ("fish_color_param", "foreground"),
+    ("fish_color_option", "foreground"),
+    ("fish_color_comment", "dim"),
+    ("fish_color_selection", "selection_bg"),
+    ("fish_color_operator", "magenta"),
+    ("fish_color_escape", "cyan"),
+    ("fish_color_autosuggestion", "autosuggest"),
+    ("fish_color_cwd", "green"),
+    ("fish_color_cwd_root", "red"),
+    ("fish_color_user", "cyan"),
+    ("fish_color_host", "foreground"),
+    ("fish_color_host_remote", "yellow"),
+    ("fish_color_cancel", "red"),
+    ("fish_color_search_match", "selection_bg"),
+    ("fish_color_valid_path", "underline"),
+    ("fish_pager_color_progress", "dim"),
+    ("fish_pager_color_prefix", "cyan_bold"),
+    ("fish_pager_color_completion", "foreground"),
+    ("fish_pager_color_description", "yellow"),
     ("fish_pager_color_selected_background", "selection_bg"),
 ]
 
@@ -2329,26 +2346,22 @@ def _generate_zsh_dracula_pro_palette(dp_dir: str, variant: str) -> str | None:
         "typeset -gA ZSH_HIGHLIGHT_STYLES",
     ]
     color_map = {
-        "foreground":   p["foreground"],
-        "red":          p["red"],
-        "green":        p["green"],
-        "yellow":       p["yellow"],
-        "blue":         p["blue"],
-        "magenta":      p["magenta"],
-        "cyan":         p["cyan"],
-        "comment":      p["comment"],
+        "foreground": p["foreground"],
+        "red": p["red"],
+        "green": p["green"],
+        "yellow": p["yellow"],
+        "blue": p["blue"],
+        "magenta": p["magenta"],
+        "cyan": p["cyan"],
+        "comment": p["comment"],
     }
     for role, color_key in _ZSH_HIGHLIGHT_ROLES:
         if color_key is None:
             lines.append(f"ZSH_HIGHLIGHT_STYLES['{role}']='standout'")
         elif color_key == "green_italic":
-            lines.append(
-                f"ZSH_HIGHLIGHT_STYLES['{role}']='fg={color_map['green']},italic'"
-            )
+            lines.append(f"ZSH_HIGHLIGHT_STYLES['{role}']='fg={color_map['green']},italic'")
         elif color_key == "yellow_italic":
-            lines.append(
-                f"ZSH_HIGHLIGHT_STYLES['{role}']='fg={color_map['yellow']},italic'"
-            )
+            lines.append(f"ZSH_HIGHLIGHT_STYLES['{role}']='fg={color_map['yellow']},italic'")
         else:
             hex_val = color_map.get(color_key, p.get(color_key, "#F8F8F2"))
             lines.append(f"ZSH_HIGHLIGHT_STYLES['{role}']='fg={hex_val}'")
@@ -2436,11 +2449,11 @@ _CLAUDE_THEME_TOKEN_ROLES: list[tuple[str, str | tuple[str, str]]] = [
 # *Dimmed is blended further still. Matches the stock theme's own luminance
 # ordering (word brightest, dimmed close to the wash) at 0/0.65/0.85 depths.
 _CLAUDE_DIFF_ROLES = {
-    "diffAdded":       ("green", 0.65),
-    "diffAddedWord":   ("green", 0.0),
+    "diffAdded": ("green", 0.65),
+    "diffAddedWord": ("green", 0.0),
     "diffAddedDimmed": ("green", 0.85),
-    "diffRemoved":       ("red", 0.65),
-    "diffRemovedWord":   ("red", 0.0),
+    "diffRemoved": ("red", 0.65),
+    "diffRemovedWord": ("red", 0.0),
     "diffRemovedDimmed": ("red", 0.85),
 }
 
@@ -2449,14 +2462,35 @@ _CLAUDE_DIFF_ROLES = {
 # to the UI-component bar (3:1) instead, matching WCAG 1.4.11. diffAdded/
 # diffRemoved/*Dimmed are background washes, not text, and are exempt.
 _CLAUDE_THEME_TEXT_TOKENS = {
-    "text", "success", "error", "warning", "autoAccept", "skill", "merged",
-    "effortUltra", "permission", "suggestion", "remember", "planMode",
-    "background", "ide", "professionalBlue", "briefLabelYou", "bashBorder",
-    "claude", "clawd_body", "briefLabelClaude", "fastMode", "chromeYellow",
-    "diffAddedWord", "diffRemovedWord",
+    "text",
+    "success",
+    "error",
+    "warning",
+    "autoAccept",
+    "skill",
+    "merged",
+    "effortUltra",
+    "permission",
+    "suggestion",
+    "remember",
+    "planMode",
+    "background",
+    "ide",
+    "professionalBlue",
+    "briefLabelYou",
+    "bashBorder",
+    "claude",
+    "clawd_body",
+    "briefLabelClaude",
+    "fastMode",
+    "chromeYellow",
+    "diffAddedWord",
+    "diffRemovedWord",
 }
 _CLAUDE_THEME_CHROME_TOKENS = {
-    "inactive", "subtle", "promptBorder",
+    "inactive",
+    "subtle",
+    "promptBorder",
 }
 
 
@@ -2516,9 +2550,7 @@ def _generate_claude_dracula_pro_theme(
 
     for token in _CLAUDE_THEME_TEXT_TOKENS:
         ratio = _contrast_ratio(overrides[token], bg)
-        assert ratio >= 4.5, (
-            f"[claude-theme:{variant}] {token} contrast {ratio:.2f}:1 < 4.5:1 AA"
-        )
+        assert ratio >= 4.5, f"[claude-theme:{variant}] {token} contrast {ratio:.2f}:1 < 4.5:1 AA"
     for token in _CLAUDE_THEME_CHROME_TOKENS:
         ratio = _contrast_ratio(overrides[token], bg)
         assert ratio >= 3.0, (
@@ -2543,8 +2575,16 @@ def _generate_claude_dracula_pro_theme(
 # that function's docstring for why a straight bg-to-fg hue blend is wrong
 # here.
 _OBSIDIAN_RAMP_STEPS = {
-    "05": 0.03, "10": 0.06, "20": 0.10, "25": 0.13, "30": 0.16, "35": 0.20,
-    "40": 0.25, "50": 0.36, "60": 0.50, "70": 0.66,
+    "05": 0.03,
+    "10": 0.06,
+    "20": 0.10,
+    "25": 0.13,
+    "30": 0.16,
+    "35": 0.20,
+    "40": 0.25,
+    "50": 0.36,
+    "60": 0.50,
+    "70": 0.66,
 }
 
 # Stable emission order for the generated theme.css blocks. The "-rgb"
@@ -2552,19 +2592,40 @@ _OBSIDIAN_RAMP_STEPS = {
 # --background-modifier-error-rgb), which fall back to a stock hue if a
 # theme only supplies the hex form.
 _OBSIDIAN_VAR_ORDER = (
-    "--color-base-00", "--color-base-05", "--color-base-10", "--color-base-20",
-    "--color-base-25", "--color-base-30", "--color-base-35", "--color-base-40",
-    "--color-base-50", "--color-base-60", "--color-base-70", "--color-base-100",
-    "--color-accent", "--color-accent-1", "--color-accent-2",
-    "--color-red", "--color-red-rgb",
-    "--color-orange", "--color-orange-rgb",
-    "--color-yellow", "--color-yellow-rgb",
-    "--color-green", "--color-green-rgb",
-    "--color-cyan", "--color-cyan-rgb",
-    "--color-purple", "--color-purple-rgb",
-    "--color-pink", "--color-pink-rgb",
-    "--color-blue", "--color-blue-rgb",
-    "--text-on-accent", "--text-selection", "--text-highlight-bg",
+    "--color-base-00",
+    "--color-base-05",
+    "--color-base-10",
+    "--color-base-20",
+    "--color-base-25",
+    "--color-base-30",
+    "--color-base-35",
+    "--color-base-40",
+    "--color-base-50",
+    "--color-base-60",
+    "--color-base-70",
+    "--color-base-100",
+    "--color-accent",
+    "--color-accent-1",
+    "--color-accent-2",
+    "--color-red",
+    "--color-red-rgb",
+    "--color-orange",
+    "--color-orange-rgb",
+    "--color-yellow",
+    "--color-yellow-rgb",
+    "--color-green",
+    "--color-green-rgb",
+    "--color-cyan",
+    "--color-cyan-rgb",
+    "--color-purple",
+    "--color-purple-rgb",
+    "--color-pink",
+    "--color-pink-rgb",
+    "--color-blue",
+    "--color-blue-rgb",
+    "--text-on-accent",
+    "--text-selection",
+    "--text-highlight-bg",
     "--callout-quote",
 )
 
@@ -2577,10 +2638,19 @@ _OBSIDIAN_VAR_ORDER = (
 # Obsidian's own stock #9e9e9e, which is deliberately muted rather than a
 # vivid semantic color like --callout-info/--callout-warning.
 _OBSIDIAN_AA_TEXT_VARS = {
-    "--color-base-70", "--color-base-100", "--color-accent",
-    "--color-accent-1", "--color-accent-2", "--color-red", "--color-orange",
-    "--color-yellow", "--color-green", "--color-cyan", "--color-purple",
-    "--color-pink", "--color-blue",
+    "--color-base-70",
+    "--color-base-100",
+    "--color-accent",
+    "--color-accent-1",
+    "--color-accent-2",
+    "--color-red",
+    "--color-orange",
+    "--color-yellow",
+    "--color-green",
+    "--color-cyan",
+    "--color-purple",
+    "--color-pink",
+    "--color-blue",
 }
 _OBSIDIAN_FAINT_VARS = {"--color-base-50", "--callout-quote"}
 
@@ -2704,24 +2774,26 @@ def _obsidian_color_vars(dp_dir: str, variant: str) -> dict[str, str] | None:
         # synthesized indigo.
         "blue": _hex_lerp(p["purple"], p["cyan"], 0.5),
     }
-    ramp.update({
-        "--color-accent": accent,
-        # accent-1/accent-2 are Obsidian's own hover/secondary accent slots.
-        "--color-accent-1": _hex_lerp(accent, fg, 0.20),
-        "--color-accent-2": _hex_lerp(accent, p["pink"], 0.35),
-        # bg on the accent clears AA in every variant; fg on the accent does
-        # not (measured 2.89:1 pro / 2.64:1 alucard, both below 4.5:1).
-        "--text-on-accent": bg,
-        "--text-selection": p["selection"],
-        # Obsidian's own default is a hardcoded stock yellow wash
-        # (rgba(255, 208, 0, 0.4)); derive it from the palette instead.
-        "--text-highlight-bg": f"rgba({_hex_to_rgb_triplet(hues['yellow'])}, 0.4)",
-        # Obsidian's own default is a hardcoded grey (#9e9e9e). The vim
-        # "comment" role is this palette's own muted tone -- see the
-        # _OBSIDIAN_FAINT_VARS comment above for why this stays out of the
-        # AA text set.
-        "--callout-quote": p["comment"],
-    })
+    ramp.update(
+        {
+            "--color-accent": accent,
+            # accent-1/accent-2 are Obsidian's own hover/secondary accent slots.
+            "--color-accent-1": _hex_lerp(accent, fg, 0.20),
+            "--color-accent-2": _hex_lerp(accent, p["pink"], 0.35),
+            # bg on the accent clears AA in every variant; fg on the accent does
+            # not (measured 2.89:1 pro / 2.64:1 alucard, both below 4.5:1).
+            "--text-on-accent": bg,
+            "--text-selection": p["selection"],
+            # Obsidian's own default is a hardcoded stock yellow wash
+            # (rgba(255, 208, 0, 0.4)); derive it from the palette instead.
+            "--text-highlight-bg": f"rgba({_hex_to_rgb_triplet(hues['yellow'])}, 0.4)",
+            # Obsidian's own default is a hardcoded grey (#9e9e9e). The vim
+            # "comment" role is this palette's own muted tone -- see the
+            # _OBSIDIAN_FAINT_VARS comment above for why this stays out of the
+            # AA text set.
+            "--callout-quote": p["comment"],
+        }
+    )
     for name, hexvalue in hues.items():
         ramp[f"--color-{name}"] = hexvalue
         ramp[f"--color-{name}-rgb"] = _hex_to_rgb_triplet(hexvalue)
@@ -2764,9 +2836,7 @@ def _assert_obsidian_contrast(v: dict[str, str], variant: str) -> None:
     # guard against a variant where the named Vim ramp roles (bglight, etc.)
     # don't move consistently -- Alucard's bglight equals its bg exactly --
     # in case a future edit ever swaps the lerp for one of those named roles.
-    order = (
-        "00", "05", "10", "20", "25", "30", "35", "40", "50", "60", "70", "100"
-    )
+    order = ("00", "05", "10", "20", "25", "30", "35", "40", "50", "60", "70", "100")
     lums = [_wcag_relative_luminance(v[f"--color-base-{step}"]) for step in order]
     direction = 1 if lums[-1] > lums[0] else -1
     for i in range(len(lums) - 1):
@@ -2826,9 +2896,7 @@ def _obsidian_vault_dirs(home: str) -> list[str]:
     own registry file instead of assuming one path.
     """
     if is_macos():
-        registry = os.path.join(
-            home, "Library", "Application Support", "obsidian", "obsidian.json"
-        )
+        registry = os.path.join(home, "Library", "Application Support", "obsidian", "obsidian.json")
     else:
         registry = os.path.join(xdg_config_home(), "obsidian", "obsidian.json")
     if not os.path.isfile(registry):
@@ -2952,6 +3020,7 @@ def _wcag_relative_luminance(hexcolor: str) -> float:
     which understates the luminance of saturated colors and gives contrast
     ratios that are too low. Contrast-ratio assertions need the real formula.
     """
+
     def _channel(c: float) -> float:
         return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -2985,19 +3054,19 @@ def _tmtheme_colors(dp_dir: str, variant: str) -> dict[str, str] | None:
         for scope in item.get("scope", "").split(","):
             scope_map[scope.strip()] = fg
     return {
-        "background":    global_s.get("background", "#282a36"),
-        "foreground":    global_s.get("foreground", "#f8f8f2"),
-        "selection":     global_s.get("selection", "#44475a"),
+        "background": global_s.get("background", "#282a36"),
+        "foreground": global_s.get("foreground", "#f8f8f2"),
+        "selection": global_s.get("selection", "#44475a"),
         "line_highlight": global_s.get("lineHighlight", "#44475a"),
-        "comment":       scope_map.get("comment", "#6272a4"),
-        "string":        scope_map.get("string", "#f1fa8c"),
-        "number":        scope_map.get("constant.numeric", "#bd93f9"),
-        "keyword":       scope_map.get("keyword", "#ff79c6"),
-        "function":      scope_map.get("entity.name.function", "#50fa7b"),
-        "type":          scope_map.get("storage.type", "#8be9fd"),
-        "variable":      scope_map.get("variable.parameter", "#ffb86c"),
-        "is_dark":       global_s.get("background", "#282a36")[1:3].lower() < "80",
-        "red":           scope_map.get("message.error", "#ff5555"),
+        "comment": scope_map.get("comment", "#6272a4"),
+        "string": scope_map.get("string", "#f1fa8c"),
+        "number": scope_map.get("constant.numeric", "#bd93f9"),
+        "keyword": scope_map.get("keyword", "#ff79c6"),
+        "function": scope_map.get("entity.name.function", "#50fa7b"),
+        "type": scope_map.get("storage.type", "#8be9fd"),
+        "variable": scope_map.get("variable.parameter", "#ffb86c"),
+        "is_dark": global_s.get("background", "#282a36")[1:3].lower() < "80",
+        "red": scope_map.get("message.error", "#ff5555"),
     }
 
 
@@ -3005,7 +3074,7 @@ def _tmtheme_colors(dp_dir: str, variant: str) -> dict[str, str] | None:
 # Each entry is (free_hex, role_key) in lowercase for case-insensitive matching.
 _FREE_DRACULA_COLOR_MAP = [
     ("#282a36", "background"),
-    ("#21222c", "background"),    # slightly darker bg variant
+    ("#21222c", "background"),  # slightly darker bg variant
     ("#6272a4", "comment"),
     ("#50fa7b", "function"),
     ("#f1fa8c", "string"),
@@ -3040,25 +3109,25 @@ def _generate_rstudio_rstheme(
     display_name = variant_display_map.get(variant, "Dracula Pro")
     is_dark = "TRUE" if colors["is_dark"] else "FALSE"
     css = re.sub(
-        r'/\* rs-theme-name:.*?\*/',
-        f'/* rs-theme-name: {display_name} */',
+        r"/\* rs-theme-name:.*?\*/",
+        f"/* rs-theme-name: {display_name} */",
         css,
     )
     css = re.sub(
-        r'/\* rs-theme-is-dark:.*?\*/',
-        f'/* rs-theme-is-dark: {is_dark} */',
+        r"/\* rs-theme-is-dark:.*?\*/",
+        f"/* rs-theme-is-dark: {is_dark} */",
         css,
     )
     # Substitute each free Dracula color with the Pro equivalent.
     role_to_pro = {
         "background": colors["background"],
-        "comment":    colors["comment"],
-        "function":   colors["function"],
-        "string":     colors["string"],
-        "keyword":    colors["keyword"],
-        "number":     colors["number"],
-        "type":       colors["type"],
-        "variable":   colors["variable"],
+        "comment": colors["comment"],
+        "function": colors["function"],
+        "string": colors["string"],
+        "keyword": colors["keyword"],
+        "number": colors["number"],
+        "type": colors["type"],
+        "variable": colors["variable"],
     }
     color_map = list(_FREE_DRACULA_COLOR_MAP)
     # Light variants (e.g. Alucard): the dark template's UI-chrome colors and
@@ -3067,22 +3136,24 @@ def _generate_rstudio_rstheme(
         bg = colors["background"]
         fg = colors["foreground"]
         muted = _hex_lerp(fg, bg, 0.45)
-        role_to_pro.update({
-            "foreground": fg,
-            "panel_bg":   _hex_lerp(bg, "#000000", 0.06),
-            "deep_bg":    _hex_lerp(bg, "#000000", 0.12),
-            "hover_bg":   _hex_lerp(bg, "#000000", 0.10),
-            "border":     _hex_lerp(bg, fg, 0.18),
-            "selection":  colors["selection"],
-            "muted":      muted,
-        })
+        role_to_pro.update(
+            {
+                "foreground": fg,
+                "panel_bg": _hex_lerp(bg, "#000000", 0.06),
+                "deep_bg": _hex_lerp(bg, "#000000", 0.12),
+                "hover_bg": _hex_lerp(bg, "#000000", 0.10),
+                "border": _hex_lerp(bg, fg, 0.18),
+                "selection": colors["selection"],
+                "muted": muted,
+            }
+        )
         color_map += [
             ("#f8f8f2", "foreground"),
             ("#252631", "panel_bg"),
             ("#1a1b22", "deep_bg"),
             ("#32343f", "hover_bg"),
             ("#303140", "border"),
-            ("#464b5d", "selection"),   # alpha suffix (#464B5D80) preserved by re.sub
+            ("#464b5d", "selection"),  # alpha suffix (#464B5D80) preserved by re.sub
             ("#adb5cb", "muted"),
             ("#4b5578", "muted"),
         ]
@@ -3091,22 +3162,22 @@ def _generate_rstudio_rstheme(
         ansi = _parse_ghostty_palette(dp_dir, "alucard")
         if ansi:
             tango_to_alucard = [
-                ("#2e3436", ansi["black"]),           # 0
-                ("#cc0000", ansi["red"]),              # 1
-                ("#4e9a06", ansi["green"]),            # 2
-                ("#c4a000", ansi["yellow"]),           # 3
-                ("#3465a4", ansi["blue"]),             # 4
-                ("#75507b", ansi["magenta"]),          # 5
-                ("#06989a", ansi["cyan"]),             # 6
-                ("#d3d7cf", ansi["foreground"]),       # 7 (ANSI white → palette fg)
-                ("#555753", ansi["comment"]),          # 8 (raw slot too low-contrast)
-                ("#ef2929", ansi["red_bright"]),       # 9
-                ("#8ae234", ansi["green_bright"]),     # 10
-                ("#fce94f", ansi["yellow_bright"]),    # 11
-                ("#729fcf", ansi["blue_bright"]),      # 12
-                ("#ad7fa8", ansi["magenta_bright"]),   # 13
-                ("#34e2e2", ansi["cyan_bright"]),      # 14
-                ("#eeeeec", ansi["foreground"]),       # 15 (bright white → palette fg)
+                ("#2e3436", ansi["black"]),  # 0
+                ("#cc0000", ansi["red"]),  # 1
+                ("#4e9a06", ansi["green"]),  # 2
+                ("#c4a000", ansi["yellow"]),  # 3
+                ("#3465a4", ansi["blue"]),  # 4
+                ("#75507b", ansi["magenta"]),  # 5
+                ("#06989a", ansi["cyan"]),  # 6
+                ("#d3d7cf", ansi["foreground"]),  # 7 (ANSI white → palette fg)
+                ("#555753", ansi["comment"]),  # 8 (raw slot too low-contrast)
+                ("#ef2929", ansi["red_bright"]),  # 9
+                ("#8ae234", ansi["green_bright"]),  # 10
+                ("#fce94f", ansi["yellow_bright"]),  # 11
+                ("#729fcf", ansi["blue_bright"]),  # 12
+                ("#ad7fa8", ansi["magenta_bright"]),  # 13
+                ("#34e2e2", ansi["cyan_bright"]),  # 14
+                ("#eeeeec", ansi["foreground"]),  # 15 (bright white → palette fg)
             ]
             for free_hex, pro_hex in tango_to_alucard:
                 css = re.sub(re.escape(free_hex), pro_hex, css, flags=re.IGNORECASE)
@@ -3247,6 +3318,7 @@ def _nudge_hue_toward(hexcolor: str, target_hex: str, min_hue_deg: float) -> str
     raises the hue without inventing a new one. A no-op when the input
     already clears the floor (Pro's orange is already hue ~35, untouched).
     """
+
     def _hue(hx: str) -> float:
         h, _, _ = _hex_to_hls(hx)
         return h * 360
@@ -3266,9 +3338,7 @@ def _nudge_hue_toward(hexcolor: str, target_hex: str, min_hue_deg: float) -> str
 def _parse_fleet_palette(dp_dir: str, variant: str) -> dict[str, str] | None:
     """Parse the NAME:HEX palette block from a Fleet experimental theme JSON."""
     fname = _dracula_pro_file_name(variant, ".json")
-    path = os.path.join(
-        dp_dir, "themes", "jetbrains", "experimental", "fleet", fname
-    )
+    path = os.path.join(dp_dir, "themes", "jetbrains", "experimental", "fleet", fname)
     if not os.path.isfile(path):
         return None
     with open(path) as fh:
@@ -3547,10 +3617,7 @@ def _sync_systemd_user_agent(unit: str) -> None:
     )
     if result.returncode != 0:
         # User bus is present but enable failed — genuinely unexpected.
-        print(
-            f"Warning: 'systemctl --user enable --now {unit}' exited"
-            f" {result.returncode}."
-        )
+        print(f"Warning: 'systemctl --user enable --now {unit}' exited {result.returncode}.")
 
 
 def _configure_age(xdg_config: str) -> None:
@@ -3579,11 +3646,7 @@ def _configure_age(xdg_config: str) -> None:
     os.makedirs(chezmoi_config_dir, mode=0o700, exist_ok=True)
     chezmoi_toml = os.path.join(chezmoi_config_dir, "chezmoi.toml")
     toml_content = (
-        'encryption = "age"\n'
-        "\n"
-        "[age]\n"
-        f'    identity = "{key_file}"\n'
-        f'    recipient = "{recipient}"\n'
+        f'encryption = "age"\n\n[age]\n    identity = "{key_file}"\n    recipient = "{recipient}"\n'
     )
     with open(chezmoi_toml, "w") as fh:
         fh.write(toml_content)
@@ -3635,6 +3698,7 @@ def main() -> None:
         os.unlink(stale_chezmoi_src)
     _add_config_link(os.path.join(_KOOPA_PREFIX, "opt", "dotfiles"), "dotfiles")
     _configure_age(xdg_config)
+    _migrate_git_config_names(home)
     _configure_dracula_pro(home, xdg_data)
     _configure_koopa_color_mode_sync(home)
     ssh_dir = os.path.join(home, ".ssh")

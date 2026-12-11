@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {
   "files.watcherExclude": {
     "**/.mypy_cache/**": true,
@@ -8,8 +9,8 @@
     "**/node_modules/**": true
   },
   "python.analysis.autoSearchPaths": false,
-{{- if lookPath "conda" }}
-  "python.condaPath": "{{ lookPath "conda" }}",
+{{- if findExecutable "conda" $koopaPath }}
+  "python.condaPath": "{{ findExecutable "conda" $koopaPath }}",
 {{- end }}
 {{- if stat (joinPath .chezmoi.homeDir ".venv" "bin" "python3") }}
   "python.defaultInterpreterPath": "{{ .chezmoi.homeDir }}/.venv/bin/python3",

@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 # """
 # GPG agent configuration.
 # Updated 2022-12-06.
@@ -27,8 +28,8 @@ max-cache-ttl 86400
 
 # Configure pinentry.
 {{- if eq .chezmoi.os "darwin" }}
-{{- if lookPath "pinentry-mac" }}
-pinentry-program {{ lookPath "pinentry-mac" }}
+{{- if findExecutable "pinentry-mac" $koopaPath }}
+pinentry-program {{ findExecutable "pinentry-mac" $koopaPath }}
 {{- end }}
 {{- else if eq .chezmoi.os "linux" }}
 # Alternatively, can use 'pinentry-tty'.

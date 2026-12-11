@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 {{- $dpProInstalled := stat (joinPath (env "XDG_DATA_HOME" | default (joinPath .chezmoi.homeDir ".local/share")) "dracula-pro") -}}
 [bell]
 duration = 0
@@ -10,8 +11,8 @@ style = "Block"
 unfocused_hollow = false
 
 [env]
-{{- if lookPath "bash" }}
-SHELL = "{{ lookPath "bash" }}"
+{{- if findExecutable "bash" $koopaPath }}
+SHELL = "{{ findExecutable "bash" $koopaPath }}"
 {{- end }}
 
 [font]
@@ -64,17 +65,17 @@ semantic_escape_chars = ",│`|:\"' ()[]{}<>"
 [terminal]
 
 [terminal.shell]
-{{- if lookPath "bash" }}
+{{- if findExecutable "bash" $koopaPath }}
 args = ["-il"]
-program = "{{ lookPath "bash" }}"
+program = "{{ findExecutable "bash" $koopaPath }}"
 {{- end }}
 
-{{- if lookPath "tmux" }}
+{{- if findExecutable "tmux" $koopaPath }}
 # Launch bound to a tmux session. Note that this doesn't currently handle
 # dark/light mode switching correctly.
 # > [terminal.shell]
 # > args = ["new"]
-# > program = "{{ lookPath "tmux" }}"
+# > program = "{{ findExecutable "tmux" $koopaPath }}"
 {{- end }}
 
 [window]

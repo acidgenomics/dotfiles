@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 # """
 # Tmux configuration.
 # Updated 2025-08-21.
@@ -27,8 +28,8 @@ bind r source-file ~/.config/tmux/tmux.conf
 # Default shell
 # ==============================================================================
 
-{{- if lookPath "bash" }}
-set -g default-shell "{{ lookPath "bash" }}"
+{{- if findExecutable "bash" $koopaPath }}
+set -g default-shell "{{ findExecutable "bash" $koopaPath }}"
 {{- end }}
 
 # Server options

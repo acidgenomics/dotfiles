@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 " vim: set filetype=vim:
 
 " Notes
@@ -327,9 +328,9 @@ autocmd InsertEnter,WinLeave * set nocursorline
 " Terminal
 " ==============================================================================
 
-{{- if lookPath "bash" }}
+{{- if findExecutable "bash" $koopaPath }}
 " Set default shell to Bash.
-set shell={{ lookPath "bash" }}
+set shell={{ findExecutable "bash" $koopaPath }}
 {{- end }}
 
 " Automatically enter insert mode for terminal shells in Neovim.

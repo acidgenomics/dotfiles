@@ -1,3 +1,4 @@
+{{- $koopaPath := includeTemplate "koopa-path.tmpl" . | trim | splitList "\n" -}}
 [advice]
     addIgnoredFile = false
     detachedHead = false
@@ -17,11 +18,11 @@
 [color "status"]
     untracked = yellow
 {{- $dpProInstalled := stat (joinPath (env "XDG_DATA_HOME" | default (joinPath .chezmoi.homeDir ".local/share")) "dracula-pro") -}}
-{{- $gitColorblindColors := joinPath .chezmoi.homeDir ".config" "git" "dracula-pro-colorblind.gitconfig" -}}
-{{- $gitAlucardColorblindColors := joinPath .chezmoi.homeDir ".config" "git" "dracula-pro-alucard-colorblind.gitconfig" -}}
+{{- $gitThemeDark := joinPath .chezmoi.homeDir ".config" "git" "themes" "dracula-pro.gitconfig" -}}
+{{- $gitThemeLight := joinPath .chezmoi.homeDir ".config" "git" "themes" "dracula-pro-alucard.gitconfig" -}}
 {{ if eq (env "KOOPA_COLOR_MODE") "dark" -}}
-{{-   if and $dpProInstalled (stat $gitColorblindColors) }}
-{{      include $gitColorblindColors | trimAll "\n" -}}
+{{-   if and $dpProInstalled (stat $gitThemeDark) }}
+{{      include $gitThemeDark | trimAll "\n" -}}
 {{-   else }}
 [color "branch"]
     remote = yellow
@@ -34,8 +35,8 @@
     changed = yellow
 {{-   end -}}
 {{- else -}}
-{{-   if and $dpProInstalled (stat $gitAlucardColorblindColors) }}
-{{      include $gitAlucardColorblindColors | trimAll "\n" -}}
+{{-   if and $dpProInstalled (stat $gitThemeLight) }}
+{{      include $gitThemeLight | trimAll "\n" -}}
 {{-   else }}
 [color "branch"]
     remote = yellow
@@ -59,8 +60,8 @@
     editor = $EDITOR
     excludesfile = ~/.config/git/ignore
     hooksPath = ~/.config/git/hooks
-{{- if lookPath "delta" }}
-    pager = {{ lookPath "delta" }}
+{{- if findExecutable "delta" $koopaPath }}
+    pager = {{ findExecutable "delta" $koopaPath }}
 {{- end }}
     precomposeunicode = false
     sshCommand = "/usr/bin/ssh -F ~/.ssh/config"
@@ -71,16 +72,16 @@
     # Can enable in-memory caching for convenience with:
     # > helper = cache --timeout=10000000
     usehttppath = true
-{{- if lookPath "gh" }}
+{{- if findExecutable "gh" $koopaPath }}
 [credential "https://github.com"]
     helper =
-    helper = !{{ lookPath "gh" }} auth git-credential
+    helper = !{{ findExecutable "gh" $koopaPath }} auth git-credential
 [credential "https://gist.github.com"]
     helper =
-    helper = !{{ lookPath "gh" }} auth git-credential
+    helper = !{{ findExecutable "gh" $koopaPath }} auth git-credential
 {{- end }}
 
-{{- if lookPath "delta" }}
+{{- if findExecutable "delta" $koopaPath }}
 [delta]
     line-numbers = true
     navigate = true
@@ -90,7 +91,7 @@
 [diff]
     algorithm = histogram
     colorMoved = default
-{{- if lookPath "difft" }}
+{{- if findExecutable "difft" $koopaPath }}
     tool = difftastic
 {{- end }}
 [diff "bin"]
@@ -100,9 +101,9 @@
 
 [difftool]
     prompt = false
-{{- if lookPath "difft" }}
+{{- if findExecutable "difft" $koopaPath }}
 [difftool "difftastic"]
-    cmd = {{ lookPath "difft" }} "$LOCAL" "$REMOTE"
+    cmd = {{ findExecutable "difft" $koopaPath }} "$LOCAL" "$REMOTE"
 {{- end }}
 
 [fetch]
@@ -140,8 +141,8 @@
     templateDir = ~/.config/git/template
 
 [interactive]
-{{- if lookPath "delta" }}
-    diffFilter = {{ lookPath "delta" }} --color-only
+{{- if findExecutable "delta" $koopaPath }}
+    diffFilter = {{ findExecutable "delta" $koopaPath }} --color-only
 {{- end }}
 
 [merge]
@@ -197,19 +198,13 @@
 [include]
     path = ~/.config/delta/theme.gitconfig
     path = ~/.config/git/alias
-    path = ~/.config/git/config-personal
-    path = ~/.config/git/config-private
-    path = ~/.config/git/config-corp
+    path = ~/.config/git/config-identity-default
+    path = ~/.config/git/config-identity-work-remotes
+    path = ~/.config/git/config-koopa-repo-boundary
 
-[includeIf "hasconfig:remote.*.url:ssh://git-personal:*/**"]
-    path = ~/.config/git/config-personal
-[includeIf "hasconfig:remote.*.url:ssh://git-work:*/**"]
-    path = ~/.config/git/config-work
+# Directory-scoped identities override config-identity-default. With no
+# identity configured, useConfigOnly makes git refuse to commit.
 [includeIf "gitdir:~/git/personal/"]
-    path = ~/.config/git/config-personal
+    path = ~/.config/git/config-identity-personal
 [includeIf "gitdir:~/git/work/"]
-    path = ~/.config/git/config-work
-[includeIf "gitdir:~/personal/"]
-    path = ~/.config/git/config-personal
-[includeIf "gitdir:~/work/"]
-    path = ~/.config/git/config-work
+    path = ~/.config/git/config-identity-work

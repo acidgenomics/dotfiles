@@ -32,6 +32,10 @@ Config files live in `chezmoi/` as Go templates (`.tmpl` suffix). Running
 `chezmoi apply` renders them into your home directory with machine-specific
 values substituted at apply time.
 
+Templates resolve installed tools from koopa, Homebrew, `~/.local/bin`, and
+system directories. They do not use the caller's `PATH`, so a project-local
+direnv environment cannot change the tools written into global dotfiles.
+
 Key environment variables that control template output:
 
 | Variable | Values | Default |

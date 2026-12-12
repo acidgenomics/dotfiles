@@ -18,7 +18,7 @@ configured, `user.useConfigOnly` makes git refuse to commit rather than guess.
 
 Two more optional files come from the private work dotfiles:
 `config-identity-work-remotes` applies the work identity by remote URL, and
-`config-koopa-repo-boundary` holds the `koopa.*` keys that koopa's hooks read.
+`config-repo-boundary` holds the `koopa.*` keys that koopa's hooks read.
 
 Generated Dracula Pro diff colors live in `~/.config/git/themes/`.
 

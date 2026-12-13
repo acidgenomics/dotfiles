@@ -71,7 +71,7 @@ def test_lig_template_selects_palette_and_falls_back(
 
     base = {
         "ui": {"theme": fallback},
-        "behavior": {"show_on_empty_token": False},
+        "behavior": {"disabled_commands": ["git"], "show_on_empty_token": False},
         "keys": {"history": ["alt-r"]},
     }
     assert render() == base

@@ -87,7 +87,11 @@
 {{- end }}
   "markdownlint.run": "onSave",
   "notebook.codeActionsOnSave": {
+{{- if hasSuffix "dot_config/Code/User/settings.json.tmpl" .chezmoi.sourceFile }}
+    "notebook.source.fixAll": "explicit",
+{{- else }}
     "notebook.source.fixAll": "never",
+{{- end }}
     "notebook.source.organizeImports.ruff": "explicit"
   },
   "notebook.formatOnSave.enabled": true,

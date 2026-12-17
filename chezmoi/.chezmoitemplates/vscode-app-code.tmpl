@@ -19,7 +19,7 @@
   "[python]": {
     "editor.acceptSuggestionOnEnter": "off",
     "editor.codeActionsOnSave": {
-      "source.fixAll.ruff": "never",
+      "source.fixAll": "explicit",
       "source.organizeImports.ruff": "explicit"
     },
     "editor.defaultFormatter": "charliermarsh.ruff",
@@ -84,6 +84,7 @@
   "claudeCode.initialPermissionMode": "plan",
   "claudeCode.lockEditorGroups": false,
   "claudeCode.preferredLocation": "panel",
+  "git.addAICoAuthor": "off",
   "github.copilot.enable": {
     "*": false,
     "python": true
@@ -125,6 +126,7 @@
       "ui"
     ]
   },
+  "remote.SSH.experimental.chat": false,
 {{- if hasSuffix "code-server-posit/User/settings.json.tmpl" .chezmoi.sourceFile }}
   "terminal.integrated.sendKeybindingsToShell": true,
 {{- end }}

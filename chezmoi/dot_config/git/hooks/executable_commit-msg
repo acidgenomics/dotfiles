@@ -1,0 +1,39 @@
+#!/bin/sh
+# Global commit-msg guard, run for every repo on this machine because
+# core.hooksPath points here.
+#
+# 1. AI co-author / attribution check: reject commit messages carrying AI
+#    Co-authored-by / Signed-off-by trailers or "Generated with/by" footers
+#    (GitHub Copilot, Claude / Anthropic, Gemini / Google AI, etc.). Human
+#    Co-authored-by trailers are allowed.
+# 2. Delegation: after the global check passes, run the repo's own tracked
+#    .githooks/commit-msg, if it has one.
+
+msg_file="$1"
+[ -n "$msg_file" ] && [ -r "$msg_file" ] || exit 0
+
+# Strip git comment lines (# ...) before inspecting the message.
+cleaned="$(grep -v '^#' "$msg_file" || true)
+
+# 1a. Reject AI Co-authored-by / Signed-off-by-trailers.
+ai_trailer='^[[:space:]]*(Co-authored-by|Signed-off-by)[[:space:]]*:.*(copilot|claude|anthropic|gemini|antigravity|google-labs-jules|cursoragent|openai|codex|windsurf|aider|noreply@anthropic\.com|copilot@users\.noreply\.github\.com)'
+# 1b. Reject AI "Generated with/by" footers.
+ai_footer='^[[:space:]]*🤖?[[:space:]]*Generated[[:space:]]+(with|by)[[:space:]]+.*(Claude|Copilot|Gemini|Anthropic|Antigravity|Cursor|Windsurf|ChatGPT|OpenAI)'
+
+if printf '%s\n' "$cleaned" | grep -qiE "$ai_trailer" ||
+   printf '%s\n' "$cleaned" | grep -qiE "$ai_footer"
+then
+    printf '%s\n' \
+        'ERROR (koopa commit-msg guard): commit message contains an AI co-author or attribution trailer.' \
+        '  Remove AI Co-authored-by / Generated-with lines and retry.' \
+        '  Bypass with: git commit --no-verify  (false positives only)' >&2
+    exit 1
+fi
+
+# Delegate to the repo's own commit-msg hook, if it ships one.
+hook="$(git rev-parse --show-toplevel 2>/dev/null)/.githooks/commit-msg"
+if [ -x "$hook" ]
+then
+    "$hook" "$msg_file" || exit 1
+fi
+exit 0

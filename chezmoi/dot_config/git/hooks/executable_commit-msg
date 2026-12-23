@@ -15,7 +15,7 @@ msg_file="$1"
 # Strip git comment lines (# ...) before inspecting the message.
 cleaned="$(grep -v '^#' "$msg_file" || true)"
 
-# 1a. Reject AI Co-authored-by / Signed-off-by-trailers.
+# 1a. Reject AI Co-authored-by / Signed-off-by trailers.
 ai_trailer='^[[:space:]]*(Co-authored-by|Signed-off-by)[[:space:]]*:.*(copilot|claude|anthropic|gemini|antigravity|google-labs-jules|cursoragent|openai|codex|windsurf|aider|noreply@anthropic\.com|copilot@users\.noreply\.github\.com)'
 # 1b. Reject AI "Generated with/by" footers.
 ai_footer='^[[:space:]]*🤖?[[:space:]]*Generated[[:space:]]+(with|by)[[:space:]]+.*(Claude|Copilot|Gemini|Anthropic|Antigravity|Cursor|Windsurf|ChatGPT|OpenAI)'
